@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>视频压缩 · 免费在线压缩（浏览器本地处理，不上传）</title>
-  <meta name="description" content="免费在线视频压缩工具，纯浏览器本地处理，视频不上传服务器，无广告、无需登录、无水印。支持 MP4 / MOV / MKV / AVI / WebM，可按目标体积或画质档位压缩。" />
+  <title>阿氓-便捷工具箱 · 视频压缩 · 格式转换 · 实用工具 · 免费在线（浏览器本地处理，不上传）</title>
+  <meta name="description" content="阿氓-便捷工具箱：免费在线视频压缩、格式转换与实用工具集合，纯浏览器本地处理，文件不上传服务器，无广告、无需登录、无水印。支持视频压缩、MP4 转 MP3、MKV 转 MP4、音频互转、图片转 JPG/WebP、视频转 GIF、PDF 转图片/文本等 19 种转换，以及视频裁剪、提取封面抽帧、变速静音、视频合并、HEIC 转 JPG、图片批量压缩、PDF 合并/拆分/旋转等 9 个实用工具。" />
+  <meta name="keywords" content="阿氓-便捷工具箱,视频压缩,在线压缩,mp4转mp3,mkv转mp4,图片转换,pdf转图片,视频转gif,视频裁剪,视频合并,视频变速,提取封面,heic转jpg,图片压缩,pdf合并,pdf拆分,pdf旋转,本地处理" />
   <meta name="theme-color" content="#5b5bd6" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/style.css?v=20261202b" />
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
@@ -32,14 +33,21 @@
           </svg>
         </span>
         <div class="brand-text">
-          <h1>视频压缩</h1>
+          <h1>阿氓-便捷工具箱</h1>
           <p>免费 · 无广告 · 无需登录</p>
         </div>
       </div>
       <span class="badge">浏览器本地处理</span>
     </header>
 
-    <main class="card">
+    <nav class="site-tabs" role="tablist" aria-label="功能切换">
+      <button type="button" class="site-tab active" data-view="compress" role="tab" aria-selected="true" aria-controls="viewCompress">视频压缩</button>
+      <button type="button" class="site-tab" data-view="convert" role="tab" aria-selected="false" aria-controls="viewConvert">格式转换</button>
+      <button type="button" class="site-tab" data-view="tools" role="tab" aria-selected="false" aria-controls="viewTools">实用工具</button>
+    </nav>
+
+    <main class="main-stack">
+    <div id="viewCompress" class="card">
       <section class="intro">
         <h2>把视频压小一点，画质够用就好</h2>
         <p class="intro-sub">选择本地视频 → 设定目标体积或画质档位 → 在浏览器里完成压缩，然后下载。</p>
@@ -188,6 +196,234 @@
       </section>
 
       <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </div>
+
+    <!-- ===================== 格式转换入口 ===================== -->
+    <section id="viewConvert" class="card hidden" hidden>
+      <section class="intro">
+        <h2>选一个格式对，直接开始转换</h2>
+        <p class="intro-sub">全部在此浏览器内完成：视频/音频走 WebAssembly 内核，图片走浏览器原生 Canvas，PDF 走 pdf.js。文件不上传。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          文件在浏览器本地处理，不上传服务器
+        </p>
+      </section>
+
+      <!-- CONVERT_GRID_START -->
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>视频转换</h3><span>转封装 / 抽音轨，走 WebAssembly 内核</span></div>
+        <div class="convert-grid">
+        <a class="convert-card" href="./mp4-to-mp3.html">
+          <span class="cc-flow">MP4 <i>→</i> <em>MP3</em></span>
+          <span class="cc-desc">提取视频音轨，导出 MP3</span>
+          <span class="tag-row"><span class="tag">视频转音频</span><span class="tag gray">可调码率</span></span>
+        </a>
+        <a class="convert-card" href="./mp4-to-wav.html">
+          <span class="cc-flow">MP4 <i>→</i> <em>WAV</em></span>
+          <span class="cc-desc">导出无损 PCM 音轨，方便剪辑</span>
+          <span class="tag-row"><span class="tag">视频转音频</span><span class="tag gray">无损 PCM</span></span>
+        </a>
+        <a class="convert-card" href="./mp4-to-aac.html">
+          <span class="cc-flow">MP4 <i>→</i> <em>AAC</em></span>
+          <span class="cc-desc">AAC 音轨，体积比 MP3 更小</span>
+          <span class="tag-row"><span class="tag">视频转音频</span><span class="tag gray">.m4a 容器</span></span>
+        </a>
+        <a class="convert-card" href="./mkv-to-mp4.html">
+          <span class="cc-flow">MKV <i>→</i> <em>MP4</em></span>
+          <span class="cc-desc">H.264 + AAC 重编码，手机与网页都能播</span>
+          <span class="tag-row"><span class="tag">视频转码</span><span class="tag note">字幕不保留</span></span>
+        </a>
+        <a class="convert-card" href="./avi-to-mp4.html">
+          <span class="cc-flow">AVI <i>→</i> <em>MP4</em></span>
+          <span class="cc-desc">老 AVI 视频转成通用 MP4</span>
+          <span class="tag-row"><span class="tag">视频转码</span></span>
+        </a>
+        <a class="convert-card" href="./mov-to-mp4.html">
+          <span class="cc-flow">MOV <i>→</i> <em>MP4</em></span>
+          <span class="cc-desc">iPhone 录的 MOV 转通用 MP4</span>
+          <span class="tag-row"><span class="tag">视频转码</span></span>
+        </a>
+        </div>
+      </div>
+
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>音频转换</h3><span>MP3 / WAV / FLAC 互转</span></div>
+        <div class="convert-grid">
+        <a class="convert-card" href="./mp3-to-wav.html">
+          <span class="cc-flow">MP3 <i>→</i> <em>WAV</em></span>
+          <span class="cc-desc">解压为无损 PCM，剪辑更兼容</span>
+          <span class="tag-row"><span class="tag">音频转码</span></span>
+        </a>
+        <a class="convert-card" href="./wav-to-mp3.html">
+          <span class="cc-flow">WAV <i>→</i> <em>MP3</em></span>
+          <span class="cc-desc">体积大幅减小，随处可播</span>
+          <span class="tag-row"><span class="tag">音频转码</span><span class="tag gray">可调码率</span></span>
+        </a>
+        <a class="convert-card" href="./flac-to-mp3.html">
+          <span class="cc-flow">FLAC <i>→</i> <em>MP3</em></span>
+          <span class="cc-desc">无损转有损，省下大量空间</span>
+          <span class="tag-row"><span class="tag">音频转码</span></span>
+        </a>
+        <a class="convert-card" href="./mp3-to-flac.html">
+          <span class="cc-flow">MP3 <i>→</i> <em>FLAC</em></span>
+          <span class="cc-desc">装进无损容器（不提升音质）</span>
+          <span class="tag-row"><span class="tag">音频转码</span><span class="tag note">体积会变大</span></span>
+        </a>
+        </div>
+      </div>
+
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>图片转换</h3><span>浏览器原生 Canvas，不用下载内核</span></div>
+        <div class="convert-grid">
+        <a class="convert-card" href="./png-to-jpg.html">
+          <span class="cc-flow">PNG <i>→</i> <em>JPG</em></span>
+          <span class="cc-desc">体积更小，透明区填充纯色</span>
+          <span class="tag-row"><span class="tag">图片转换</span><span class="tag gray">无需内核</span></span>
+        </a>
+        <a class="convert-card" href="./jpg-to-png.html">
+          <span class="cc-flow">JPG <i>→</i> <em>PNG</em></span>
+          <span class="cc-desc">无损保存，体积会变大</span>
+          <span class="tag-row"><span class="tag">图片转换</span><span class="tag gray">无需内核</span></span>
+        </a>
+        <a class="convert-card" href="./jpg-to-webp.html">
+          <span class="cc-flow">JPG <i>→</i> <em>WEBP</em></span>
+          <span class="cc-desc">网页友好的现代格式，更省流量</span>
+          <span class="tag-row"><span class="tag">图片转换</span><span class="tag gray">可调画质</span></span>
+        </a>
+        <a class="convert-card" href="./png-to-webp.html">
+          <span class="cc-flow">PNG <i>→</i> <em>WEBP</em></span>
+          <span class="cc-desc">保留透明通道，体积更小</span>
+          <span class="tag-row"><span class="tag">图片转换</span><span class="tag gray">可调画质</span></span>
+        </a>
+        <a class="convert-card" href="./images-to-pdf.html">
+          <span class="cc-flow">图片 <i>→</i> <em>PDF</em></span>
+          <span class="cc-desc">多张图片合成一份 PDF</span>
+          <span class="tag-row"><span class="tag">可多选</span><span class="tag gray">无需内核</span></span>
+        </a>
+        </div>
+      </div>
+
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>GIF 动图</h3><span>视频转动图，带调色板优化</span></div>
+        <div class="convert-grid">
+        <a class="convert-card" href="./video-to-gif.html">
+          <span class="cc-flow">视频 <i>→</i> <em>GIF</em></span>
+          <span class="cc-desc">视频转 GIF，带调色板优化</span>
+          <span class="tag-row"><span class="tag">动图</span><span class="tag gray">可调帧率</span></span>
+        </a>
+        </div>
+      </div>
+
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>PDF 工具</h3><span>pdf.js 驱动，本地解析</span></div>
+        <div class="convert-grid">
+        <a class="convert-card" href="./pdf-to-png.html">
+          <span class="cc-flow">PDF <i>→</i> <em>PNG</em></span>
+          <span class="cc-desc">每页导出无损 PNG</span>
+          <span class="tag-row"><span class="tag">PDF 工具</span><span class="tag gray">逐页导出</span></span>
+        </a>
+        <a class="convert-card" href="./pdf-to-jpg.html">
+          <span class="cc-flow">PDF <i>→</i> <em>JPG</em></span>
+          <span class="cc-desc">每页导出 JPG，体积更小</span>
+          <span class="tag-row"><span class="tag">PDF 工具</span><span class="tag gray">逐页导出</span></span>
+        </a>
+        <a class="convert-card" href="./pdf-to-txt.html">
+          <span class="cc-flow">PDF <i>→</i> <em>TXT</em></span>
+          <span class="cc-desc">提取文字层，导出纯文本</span>
+          <span class="tag-row"><span class="tag">PDF 工具</span><span class="tag note">不做 OCR</span></span>
+        </a>
+        </div>
+        <p class="warn-box" style="margin:12px 0 0">PDF 转 Word（.docx）暂不提供：纯前端环境无法可靠还原 PDF 版式，表格、分栏与字体映射易错乱，产出物无法保证可用，因此不放占位入口；需要可编辑文字请先用「PDF 转 TXT」提取文字层。</p>
+      </div>
+      <!-- CONVERT_GRID_END -->
+
+      <p class="hint">单个格式对的具体参数（音质、帧率、图片质量、PDF 页面范围等）在对应子页里选择。首次转换视频/音频需下载约 31MB 内核。</p>
+    </section>
+
+    <!-- ===================== 实用工具入口 ===================== -->
+    <section id="viewTools" class="card hidden" hidden>
+      <section class="intro">
+        <h2>常用小工具，都在本机跑</h2>
+        <p class="intro-sub">裁剪、抽封面、变速静音、合并、HEIC 转换、图片压缩、PDF 合并拆分旋转。全部在浏览器内完成，文件不上传。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          文件在浏览器本地处理，不上传服务器
+        </p>
+      </section>
+
+      <!-- TOOLS_GRID_START -->
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>视频工具</h3><span>裁剪 / 抽帧 / 变速 / 合并</span></div>
+        <div class="convert-grid">
+          <a class="convert-card" href="./video-trim.html">
+            <span class="cc-flow">视频 <i>→</i> <em>裁剪片段</em></span>
+            <span class="cc-desc">拖动时间轴或输入精确时间，截取任意片段</span>
+            <span class="tag-row"><span class="tag">视频裁剪</span><span class="tag gray">MP4 / MOV / MKV</span></span>
+          </a>
+          <a class="convert-card" href="./video-to-image.html">
+            <span class="cc-flow">视频 <i>→</i> <em>JPG / PNG</em></span>
+            <span class="cc-desc">抓取指定时间点单帧，或按间隔抽帧打包 ZIP</span>
+            <span class="tag-row"><span class="tag">提取封面</span><span class="tag gray">支持批量</span></span>
+          </a>
+          <a class="convert-card" href="./video-speed.html">
+            <span class="cc-flow">变速 <i>→</i> <em>0.25x–4x</em></span>
+            <span class="cc-desc">常用倍速一键切换，音调不变，可静音或只导音频</span>
+            <span class="tag-row"><span class="tag">变速静音</span><span class="tag gray">保持音调</span></span>
+          </a>
+          <a class="convert-card" href="./video-merge.html">
+            <span class="cc-flow">多视频 <i>→</i> <em>一个 MP4</em></span>
+            <span class="cc-desc">拖拽排序后按顺序拼接，规格不一致自动统一</span>
+            <span class="tag-row"><span class="tag">视频合并</span><span class="tag gray">最多 20 个</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>图片工具</h3><span>iPhone 照片与批量压缩</span></div>
+        <div class="convert-grid">
+          <a class="convert-card" href="./heic-to-jpg.html">
+            <span class="cc-flow">HEIC <i>→</i> <em>JPG</em></span>
+            <span class="cc-desc">批量转换 iPhone 照片，画质可调，自动打包 ZIP</span>
+            <span class="tag-row"><span class="tag">HEIC 转 JPG</span><span class="tag gray">.heic / .heif</span></span>
+          </a>
+          <a class="convert-card" href="./image-compress.html">
+            <span class="cc-flow">图片 <i>→</i> <em>更小体积</em></span>
+            <span class="cc-desc">画质滑杆 + 最长边限制，逐张显示压缩率</span>
+            <span class="tag-row"><span class="tag">批量压缩</span><span class="tag gray">JPG / PNG / WEBP</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>PDF 工具</h3><span>pdf-lib 驱动，本地处理</span></div>
+        <div class="convert-grid">
+          <a class="convert-card" href="./pdf-merge.html">
+            <span class="cc-flow">多 PDF <i>→</i> <em>一个 PDF</em></span>
+            <span class="cc-desc">拖拽排序后合并，页序完全可控</span>
+            <span class="tag-row"><span class="tag">PDF 合并</span><span class="tag gray">最多 30 个</span></span>
+          </a>
+          <a class="convert-card" href="./pdf-split.html">
+            <span class="cc-flow">PDF <i>→</i> <em>拆分</em></span>
+            <span class="cc-desc">按页范围提取，或每页拆成独立文件打包</span>
+            <span class="tag-row"><span class="tag">PDF 拆分</span><span class="tag gray">1-3,5,8-10</span></span>
+          </a>
+          <a class="convert-card" href="./pdf-rotate.html">
+            <span class="cc-flow">PDF <i>→</i> <em>旋转方向</em></span>
+            <span class="cc-desc">整份或指定页旋转 90° / 180° / 270°</span>
+            <span class="tag-row"><span class="tag">PDF 旋转</span><span class="tag gray">不损清晰度</span></span>
+          </a>
+        </div>
+      </div>
+      <!-- TOOLS_GRID_END -->
+
+      <p class="hint">视频类工具首次使用需下载约 31MB 的 WebAssembly 内核；图片与 PDF 工具走浏览器原生能力或轻量 CDN 库，无需内核。</p>
+    </section>
     </main>
 
     <footer class="site-footer">
@@ -202,7 +438,7 @@
         </div>
         <div>
           <h4>说明</h4>
-          <p>本工具完全免费、无广告、无水印。首次打开需从 CDN 下载约 31MB 内核，之后会复用缓存。</p>
+          <p>本工具完全免费、无广告、无水印。首次转换视频/音频需从 CDN 下载约 31MB 内核，之后会复用缓存；图片转换不需要内核。</p>
         </div>
       </div>
     </footer>
@@ -212,6 +448,7 @@
     <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript 与 WebAssembly，请开启后使用。</p>
   </noscript>
 
-  <script src="assets/app.js" defer></script>
+  <script src="assets/app.js?v=20261202b" defer></script>
+  <script src="assets/convert.js?v=20261202b" defer></script>
 </body>
 </html>
