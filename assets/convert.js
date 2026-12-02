@@ -1948,6 +1948,12 @@
     setProgress({ stage: '准备中', percent: 0, detail: '正在准备…' });
 
     var opt = readOptions();
+    var trackCtx = window.MarvisAnalytics ? window.MarvisAnalytics.jobStart({
+      tool: document.body.getAttribute('data-pair') || '',
+      page: 'convert',
+      files: state.files,
+      outExt: (pair && pair.outExt) || ''
+    }) : null;
     var job;
 
     if (pair.kind === 'ffmpeg') job = runFfmpeg(state.files, opt);
@@ -1962,6 +1968,10 @@
         if (state.cancelRequested) throw CancelError();
         setBusy(false);
         renderResult(results, totalBytes);
+        if (trackCtx) {
+          var outBytes = results.reduce(function (sum, r) { return sum + (r && r.blob ? r.blob.size : 0); }, 0);
+          window.MarvisAnalytics.jobEnd(trackCtx, 'success', null, { outBytes: outBytes });
+        }
       })
       .catch(function (err) {
         setBusy(false);
@@ -1971,9 +1981,11 @@
           el.percentText.textContent = '0%';
           el.progressFill.style.width = '0%';
           if (el.logLine) el.logLine.textContent = '';
+          if (trackCtx) window.MarvisAnalytics.jobEnd(trackCtx, 'cancel');
           return;
         }
         el.progressPanel.classList.add('hidden');
+        if (trackCtx) window.MarvisAnalytics.jobEnd(trackCtx, 'fail', err);
         showError('转换失败：' + ((err && err.message) || err || '未知错误'));
       });
   }

@@ -697,6 +697,11 @@ function buildPlan(probe, fileSize, inputName) {
 async function startCompress() {
   if (!state.file || state.busy) return;
 
+  // 隐私埋点：仅记录工具名、扩展名、大小区间、结果与耗时，不涉及文件名或内容
+  const trackJob = window.MarvisAnalytics
+    ? window.MarvisAnalytics.jobStart({ tool: 'video-compress', page: 'compress', files: [state.file], outExt: 'mp4' })
+    : null;
+
   clearError();
   state.cancelRequested = false;
   state.result = null;
@@ -783,6 +788,7 @@ async function startCompress() {
     setProgress({ stage: '完成', percent: PHASE.DONE, detail: '压缩完成' });
     renderResult({ before: state.file.size, after: blob.size, url, name: outName });
     showPanel('result');
+    if (trackJob) window.MarvisAnalytics.jobEnd(trackJob, 'success', null, { outBytes: blob.size });
   } catch (err) {
     if (instance) {
       if (onProgress) {
@@ -797,11 +803,13 @@ async function startCompress() {
       el.progressPanel.classList.add('hidden');
       el.filePanel.classList.remove('hidden');
       clearError();
+      if (trackJob) window.MarvisAnalytics.jobEnd(trackJob, 'cancel');
       return;
     }
     console.error('[compress] 失败', err);
     el.progressPanel.classList.add('hidden');
     el.filePanel.classList.remove('hidden');
+    if (trackJob) window.MarvisAnalytics.jobEnd(trackJob, 'fail', err);
     showError('压缩失败：' + (err && err.message ? err.message : String(err)));
   } finally {
     setBusy(false);

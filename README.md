@@ -457,6 +457,18 @@ const PREFER_LOCAL_CORE = true; // 改为 true，优先使用 ./vendor/ffmpeg-co
 - 图片压缩与 HEIC 转换都在 Canvas 内完成：`drawImage` → `toBlob(质量)`，PNG 保留无损 PNG 通道（压缩率来自最长边缩放），其余输出 JPEG；
 - 所有批量任务串行 `for` 循环 + `await`，循环内每步检查取消标记，取消即抛 `CancelError` 静默退出。
 
+## 使用情况埋点（隐私安全 · 默认关闭）
+
+站点内置 `assets/analytics.js`，只采集**元数据**：用了哪个工具、输入文件类型（扩展名）、大小区间、合并成单值的处理结果（成功 / 失败 / 取消及归类后的错误原因）、处理耗时区间。
+
+明确不采集：文件内容、文件名、绝对路径、页面完整 URL、任何文件上传。
+
+默认**完全静默**——未在「统计设置」里填入统计服务 ID 前，不发起任何网络请求。启用入口在每个页面页脚底部的「统计设置」按钮，支持自定义接收端与 Google Analytics 4 两种模式；配置仅存本地 `localStorage`（键 `marvis.analytics.config`）。
+
+完整说明（采集字段表、启用步骤、上报协议、自建接收端示例、验证与卸载方式）见 [`ANALYTICS.md`](./ANALYTICS.md)。
+
+接入点：`assets/app.js`（压缩）、`assets/convert.js`（19 个格式转换页）、`assets/tools.js`（9 个实用工具页）各在任务起手创建句柄、在成功 / 取消 / 失败三个出口各落一次记录；29 个 HTML 页面均在 `</body>` 前引用 `assets/analytics.js?v=20261202c`。`window.MarvisAnalytics` 缺失时所有调用点均跳过，不影响业务。
+
 ## 许可
 
 仅用于个人学习与自用；FFmpeg 及相关包遵循其各自许可（LGPL/GPL），请自行确认分发合规性。

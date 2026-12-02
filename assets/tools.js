@@ -993,6 +993,13 @@
       return sum + f.size;
     }, 0);
 
+    // 隐私埋点：仅记录工具 slug、扩展名、大小区间、结果与耗时
+    var trackCtx = window.MarvisAnalytics ? window.MarvisAnalytics.jobStart({
+      tool: (document.body.getAttribute('data-tool') || 'unknown'),
+      page: 'tools',
+      files: S.files
+    }) : null;
+
     try {
       await CFG.run();
       if (S.cancel) throw CancelError();
@@ -1001,6 +1008,7 @@
       setDetail('全部处理完成');
       renderResults(totalBefore);
       showPanel('result');
+      if (trackCtx) window.MarvisAnalytics.jobEnd(trackCtx, 'success', null, { outBytes: S.statAfter });
     } catch (err) {
       if ((err && (err.cancelled || err.name === 'CancelError')) || S.cancel) {
         clearError();
@@ -1008,8 +1016,10 @@
         setStage('已取消');
         setDetail('');
         setLog('');
+        if (trackCtx) window.MarvisAnalytics.jobEnd(trackCtx, 'cancel');
       } else {
         var message = (err && err.message) || String(err);
+        if (trackCtx) window.MarvisAnalytics.jobEnd(trackCtx, 'fail', err);
         showError('处理失败：' + message);
         showPanel('file');
         setStage('处理失败');
