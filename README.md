@@ -13,7 +13,7 @@ AIGC:
 
 # 阿氓-便捷工具箱（在线视频压缩 + 格式转换 + 实用工具 · 纯前端 · 免费 · 无广告）
 
-阿氓-便捷工具箱是一个完全跑在浏览器里的视频压缩与文件格式转换工具。页面打开即用，文件**不会上传到任何服务器**，所有计算全部在本机浏览器完成。首页用「视频压缩 / 格式转换 / 实用工具」三个标签切换：格式转换提供 19 个独立入口，实用工具提供 9 个独立入口。
+阿氓-便捷工具箱是一个完全跑在浏览器里的视频压缩与文件格式转换工具。页面打开即用，文件**不会上传到任何服务器**，所有计算全部在本机浏览器完成。首页用「视频压缩 / 格式转换 / 实用工具」三个标签切换：格式转换提供 19 个独立入口，实用工具提供 11 个独立入口（含图片转 SVG 与英文大小写转换）。
 
 - 纯静态站点：只有 HTML + CSS + JS，无后端、无数据库、无构建步骤
 - 压缩/音视频转换引擎：`@ffmpeg/ffmpeg` 0.12.x + `@ffmpeg/core` 0.12.x（**单线程版**，非 `core-mt`）
@@ -26,11 +26,11 @@ AIGC:
 
 ## 功能
 
-首页顶部有三个标签：**视频压缩**（默认）、**格式转换**与**实用工具**。压缩能力与最初完全一致；转换与工具是并列新增的独立板块，三者互不影响。
+首页顶部有三个标签：**视频压缩**（默认）、**格式转换**与**实用工具**，标签栏末位另有一个直达链接「**英文大小写转换**」（`text-case.html`）。压缩能力与最初完全一致；转换与工具是并列新增的独立板块，三者互不影响。
 
 | 功能 | 说明 |
 | --- | --- |
-| 功能切换 | 顶部「视频压缩 / 格式转换 / 实用工具」标签切换，后两个板块也可用 `index.html#convert`、`index.html#tools` 直达 |
+| 功能切换 | 顶部「视频压缩 / 格式转换 / 实用工具」标签切换，后两个板块也可用 `index.html#convert`、`index.html#tools` 直达；标签栏末位「英文大小写转换」为直达 `text-case.html` 的链接入口 |
 | 选择文件 | 支持拖拽到虚线区域，或点击选择本地视频 |
 | 输入格式 | MP4 / MOV / MKV / AVI / WebM（以及 M4V、FLV、WMV、TS、MPG、3GP 等） |
 | 目标体积模式 | 指定希望得到的文件大小（MB），自动反推视频码率 |
@@ -84,9 +84,9 @@ AIGC:
 
 ---
 
-## 实用工具（9 个独立子页）
+## 实用工具（11 个独立子页）
 
-首页第三个标签「**实用工具**」（也可用 `index.html#tools` 直达）列出 9 个日常高频工具，每个工具一张卡片（名称 + 一句话说明 + 支持格式），点击进入独立子页。子页与格式转换共用同一套 `assets/style.css` 和相同交互骨架，逻辑集中在 `assets/tools.js`，顶部保留面包屑（首页 / 实用工具 / 当前工具）与返回首页入口。
+首页第三个标签「**实用工具**」（也可用 `index.html#tools` 直达）列出 11 个日常高频工具，每个工具一张卡片（名称 + 一句话说明 + 支持格式），点击进入独立子页。子页与格式转换共用同一套 `assets/style.css` 和相同交互骨架，逻辑集中在 `assets/tools.js`，顶部保留面包屑（首页 / 实用工具 / 当前工具）与返回首页入口。
 
 | 分类 | 工具 | 子页 | 能力 / 输出 | 引擎 |
 | --- | --- | --- | --- | --- |
@@ -99,11 +99,13 @@ AIGC:
 | PDF | PDF 合并 | `pdf-merge.html` | 多文件上传、拖动排序、单个删除，按顺序合并为一个 PDF | pdf-lib |
 | PDF | PDF 拆分 | `pdf-split.html` | 按页范围拆分（支持 `1-3,5,8-10` 写法），也可选「每页拆成独立文件」；多文件打包 ZIP | pdf-lib |
 | PDF | PDF 旋转 | `pdf-rotate.html` | 整份或指定页旋转 90/180/270 度，写页面旋转标记而非重新渲染 | pdf-lib |
+| 图片 | 图片转 SVG | `image-to-svg.html` | 位图按原图 1:1 逐像素描摹（最长边超过 3000px 才等比缩小），可调细节等级、配色数、透明背景、去背景；输出 SVG，支持 PNG / JPG / WebP / GIF / BMP | 自研 `assets/svg-trace.js` |
+| 文本 | 英文大小写转换 | `text-case.html` | 全大写、全小写、首字母大写、首字母小写、句子首字母大写、标题大小写；空格 / 下划线 / 驼峰 / 中横线 / 小数点 / 换行互转与清除符号、清除空格、清除换行，共 21 项；另有自动复制、新文本框显示结果、原样输出词库三个开关 | 纯 JS `assets/text-case.js` |
 
 ### 工具子页命名规则
 
 - **格式转换子页**：`<源格式>-to-<目标格式>.html`（如 `mp4-to-mp3.html`），由 `assets/convert.js` 的 `PAIRS` 注册表统一描述；
-- **实用工具子页**：`<对象>-<动作>.html`，全小写、短横线连接、不带版本号与参数（如 `video-trim.html`、`image-compress.html`、`pdf-rotate.html`），由 `assets/tools.js` 的注册表统一描述；
+- **实用工具子页**：`<对象>-<动作>.html`，全小写、短横线连接、不带版本号与参数（如 `video-trim.html`、`image-compress.html`、`pdf-rotate.html`），由 `assets/tools.js` 的注册表统一描述（`image-to-svg.html` 与 `text-case.html` 不在此注册表内，分别由 `assets/svg-trace.js`、`assets/text-case.js` 独立驱动）；
 - 两类子页的 slug 必须与 `body[data-pair]` / `body[data-tool]` 属性一致——页面靠该属性判断自身要做什么，因此新增一个工具只需在注册表加一项 + 生成同名 HTML，无需复制粘贴逻辑；
 - 所有子页均放在站点根目录（与 `index.html` 同级），保证 GitHub Pages 下可用相对路径 `./<slug>.html` 直达分享。
 
@@ -137,17 +139,20 @@ AIGC:
 
 ```
 video-compressor/
-├── index.html          # 首页：压缩 + 转换 19 张卡片 + 实用工具 9 张卡片（三个标签）
+├── index.html          # 首页：压缩 + 转换 19 张卡片 + 实用工具 11 张卡片（三个标签 + 顶部直达链接）
 ├── mp4-to-mp3.html     # 各格式转换子页（共 19 个）
 ├── ...                 # mkv-to-mp4 / wav-to-mp3 / png-to-jpg / pdf-to-txt ...
-├── video-trim.html     # 实用工具子页（共 9 个）
+├── video-trim.html     # 实用工具子页（共 11 个）
 ├── ...                 # video-to-image / video-speed / video-merge / heic-to-jpg
 │                       # image-compress / pdf-merge / pdf-split / pdf-rotate
+│                       # image-to-svg / text-case
 ├── assets/
 │   ├── style.css       # 样式（压缩 + 转换 + 工具共用）
 │   ├── app.js          # 压缩交互 + FFmpeg 压缩逻辑
 │   ├── convert.js      # 格式转换逻辑（ffmpeg / Canvas / pdf.js / jsPDF）
-│   └── tools.js        # 实用工具逻辑（9 个工具注册表 + 子页渲染）
+│   ├── tools.js        # 实用工具逻辑（9 个工具注册表 + 子页渲染）
+│   ├── svg-trace.js    # 图片转 SVG 位图描摹（image-to-svg.html 专用）
+│   └── text-case.js    # 英文大小写与命名格式转换（text-case.html 专用）
 ├── vendor/
 │   └── ffmpeg-core/    #（可选）自托管压缩内核，见下文"离线 / 自托管内核"
 ├── .nojekyll           # 让 GitHub Pages 跳过 Jekyll 处理
@@ -330,7 +335,7 @@ const PREFER_LOCAL_CORE = true; // 改为 true，优先使用 ./vendor/ffmpeg-co
 无损或高码率格式（PNG、WAV、FLAC、PDF 逐页位图）本身比有损格式大，例如 JPG→PNG、MP3→WAV 必然变大。页面会显示实际变化比例，不会隐藏。
 
 **10. 压缩、格式转换、实用工具三个板块有什么区别**
-压缩固定在首页「视频压缩」标签，输出统一为 H.264 MP4；格式转换是 19 个独立子页，每个子页只做一个格式对；实用工具是 9 个带参数编辑能力的独立子页（裁剪、抽帧、变速、合并、HEIC、图片压缩、PDF 合并/拆分/旋转）。三者互不影响，任一板块出问题都不会波及其他板块。
+压缩固定在首页「视频压缩」标签，输出统一为 H.264 MP4；格式转换是 19 个独立子页，每个子页只做一个格式对；实用工具是 11 个带参数编辑能力的独立子页（裁剪、抽帧、变速、合并、HEIC、图片压缩、PDF 合并/拆分/旋转、图片转 SVG、英文大小写转换）。三者互不影响，任一板块出问题都不会波及其他板块。
 
 **11. HEIC 转 JPG 后文件反而变大了**
 正常现象。HEIC 用 HEVC 帧内编码，同等画质下体积通常只有 JPG 的 1/3–1/2，转成 JPG 必然变大。页面会如实显示 `↑` 百分比，需要更小体积可把质量滑杆调低（如 0.7–0.8）。
@@ -425,6 +430,8 @@ const PREFER_LOCAL_CORE = true; // 改为 true，优先使用 ./vendor/ffmpeg-co
 | 压缩页回归：画质档位、压缩中取消 | 通过，取消后无失败提示、可重压 |
 | 格式转换抽样 5 个（MP4→MP3、视频→GIF、PNG→JPG、多图→PDF、PDF→TXT） | **5/5 通过**，产物均合法，控制台 0 报错 |
 | 实用工具子页加载巡检（9 个）+ 移动端 390 px 溢出检查 | 通过，`booted=True`、0 报错、无横向溢出 |
+| 新增「英文大小写转换」逻辑测试（Node + 最小 DOM stub 驱动真实 `assets/text-case.js`，37 项断言） | **37/37 通过**：6 种大小写、15 种符号/格式转换、剪切与清空、自动复制、新文本框显示结果及关闭后回填、原样输出词库、超过 5000 字截断、空输入提示 |
+| 新增页与首页入口渲染巡检（无头 Chrome，1440 / 500 px 视口） | 通过：`text-case.html`、`assets/text-case.js`、`assets/style.css` 均 200；选项开关与结果面板显隐正确；首页顶部 4 个入口同高居中、无截断换行；控制台 0 报错 |
 
 ---
 
@@ -467,7 +474,7 @@ const PREFER_LOCAL_CORE = true; // 改为 true，优先使用 ./vendor/ffmpeg-co
 
 完整说明（采集字段表、启用步骤、上报协议、自建接收端示例、验证与卸载方式）见 [`ANALYTICS.md`](./ANALYTICS.md)。
 
-接入点：`assets/app.js`（压缩）、`assets/convert.js`（19 个格式转换页）、`assets/tools.js`（9 个实用工具页）各在任务起手创建句柄、在成功 / 取消 / 失败三个出口各落一次记录；29 个 HTML 页面均在 `</body>` 前引用 `assets/analytics.js?v=20261202c`。`window.MarvisAnalytics` 缺失时所有调用点均跳过，不影响业务。
+接入点：`assets/app.js`（压缩）、`assets/convert.js`（19 个格式转换页）、`assets/tools.js`（9 个实用工具页）、`assets/svg-trace.js` 与 `assets/text-case.js` 各在任务起手创建句柄、在成功 / 取消 / 失败三个出口各落一次记录；31 个 HTML 页面均在 `</body>` 前引用 `assets/analytics.js?v=20261202c`。`window.MarvisAnalytics` 缺失时所有调用点均跳过，不影响业务。
 
 ## 许可
 

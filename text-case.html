@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 英文大小写转换 · 免费在线（浏览器本地处理，不上传）</title>
+  <meta name="description" content="免费在线英文大小写转换：全大写、全小写、首字母大写/小写、句子首字母大写、标题大小写，另含空格/下划线/驼峰/中横线/小数点/换行互转与清除符号、清除空格、清除换行，纯浏览器本地处理不上传。" />
+  <meta name="keywords" content="英文大小写转换,字母大小写,全大写,全小写,首字母大写,标题大小写,title case,驼峰命名,下划线转驼峰,清除空格,清除换行,在线工具,免费,本地处理,不上传" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261208c" />
+</head>
+<body data-tool="text-case">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/text-case.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="3.2" y="5.6" width="12.4" height="12.8" rx="2.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15.6 10.4l4.4-2.6v8.4l-4.4-2.6z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>英文大小写转换</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">英文大小写转换</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>英文字母大小写转换</h2>
+        <p class="intro-sub">粘贴英文内容，一键切换大小写，或把空格、下划线、驼峰、中横线、小数点、换行互相替换。纯本地处理，不上传。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          文本只在浏览器内处理，不上传服务器
+        </p>
+      </section>
+
+      <!-- 文本输入 -->
+      <div class="tc-editor">
+        <textarea id="srcText" class="tc-textarea" maxlength="5000" spellcheck="false" placeholder="在此粘贴或输入需要转换的英文内容，最多 5000 字符"></textarea>
+        <div class="tc-editor-foot">
+          <span>字符计数</span>
+          <span id="srcCount" class="tc-count">0 / 5000</span>
+        </div>
+      </div>
+
+      <!-- 编辑操作 -->
+      <div class="tc-actions">
+        <button id="btnCopy" class="tc-btn primary" type="button">复制</button>
+        <button id="btnCut" class="tc-btn accent" type="button">剪切</button>
+        <button id="btnClear" class="tc-btn danger" type="button">清空</button>
+      </div>
+
+      <!-- 大小写转换 -->
+      <div class="tc-group">
+        <div class="tc-group-head"><h3>大小写转换</h3><span>整段或按词、按句处理</span></div>
+        <div class="tc-btn-grid">
+          <button class="tc-btn soft js-case-btn" type="button" data-case="upper">全大写 <b>AB</b></button>
+          <button class="tc-btn soft js-case-btn" type="button" data-case="lower">全小写 <b>ab</b></button>
+          <button class="tc-btn soft js-case-btn" type="button" data-case="word-upper">首字母大写 <b>Aa Bb</b></button>
+          <button class="tc-btn soft js-case-btn" type="button" data-case="word-lower">首字母小写 <b>aA bB</b></button>
+          <button class="tc-btn soft js-case-btn" type="button" data-case="sentence">句子首字母大写 <b>Aa bb</b></button>
+          <button class="tc-btn soft js-case-btn" type="button" data-case="title">标题大小写 <b>Title Case</b></button>
+        </div>
+      </div>
+
+      <!-- 符号与格式转换 -->
+      <div class="tc-group">
+        <div class="tc-group-head"><h3>符号与格式转换</h3><span>命名风格、分隔符与换行清理</span></div>
+        <div class="tc-btn-grid tight">
+          <button class="tc-btn plain js-op-btn" type="button" data-op="space-underscore">空格→下划线</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="to-camel">下划线 &amp; 空格→驼峰</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="camel-underscore">驼峰→下划线</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="camel-space">驼峰→空格</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="space-hyphen">空格→中横线</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="underscore-hyphen">下划线→中横线</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="hyphen-underscore">中横线→下划线</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="underscore-space">下划线→空格</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="underscore-dot">下划线→小数点</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="dot-underscore">小数点→下划线</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="space-newline">空格→换行</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="newline-space">换行→空格</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="strip-symbol">清除符号</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="strip-space">清除空格</button>
+          <button class="tc-btn plain js-op-btn" type="button" data-op="strip-newline">清除换行</button>
+        </div>
+      </div>
+
+      <!-- 选项 -->
+      <div class="tc-options">
+        <div class="tc-option">
+          <span class="tc-option-label">自动复制转换结果</span>
+          <div class="segmented tc-seg" data-opt="autoCopy" role="group" aria-label="自动复制转换结果">
+            <button class="seg-btn active" type="button" data-val="no" aria-pressed="true">否</button>
+            <button class="seg-btn" type="button" data-val="yes" aria-pressed="false">是</button>
+          </div>
+        </div>
+        <div class="tc-option">
+          <span class="tc-option-label">新文本框显示结果</span>
+          <div class="segmented tc-seg" data-opt="newBox" role="group" aria-label="新文本框显示结果">
+            <button class="seg-btn active" type="button" data-val="no" aria-pressed="true">否</button>
+            <button class="seg-btn" type="button" data-val="yes" aria-pressed="false">是</button>
+          </div>
+        </div>
+        <div class="tc-option">
+          <span class="tc-option-label">添加原样输出词库</span>
+          <div class="segmented tc-seg" data-opt="wordList" role="group" aria-label="添加原样输出词库">
+            <button class="seg-btn active" type="button" data-val="no" aria-pressed="true">否</button>
+            <button class="seg-btn" type="button" data-val="yes" aria-pressed="false">是</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 原样输出词库 -->
+      <div id="wordWrap" class="tc-word-wrap hidden" hidden>
+        <div class="tc-word-head">
+          <span class="tc-option-label">词库内容（每行一个，或用逗号分隔）</span>
+          <button id="wordReset" class="tc-btn plain small" type="button">恢复默认</button>
+        </div>
+        <textarea id="wordInput" class="tc-textarea small" spellcheck="false" placeholder="iPhone&#10;macOS&#10;GitHub"></textarea>
+        <p class="hint">词库中的词在转换时保持原样，不会被改写大小写。</p>
+      </div>
+
+      <!-- 结果（新文本框模式） -->
+      <section id="outPanel" class="panel tc-out hidden" hidden>
+        <div class="tc-editor">
+          <textarea id="outText" class="tc-textarea" maxlength="5000" spellcheck="false" placeholder="转换结果"></textarea>
+          <div class="tc-editor-foot">
+            <span>结果</span>
+            <span id="outCount" class="tc-count">0 / 5000</span>
+          </div>
+        </div>
+        <div class="tc-actions">
+          <button id="btnOutCopy" class="tc-btn primary" type="button">复制结果</button>
+        </div>
+      </section>
+
+      <div class="tc-note">
+        <p>提示：首字母转大写仅在英文单词前有空格的情况下才有效；每句首字母大写仅在符号“.!?,”后的第一个单词有效；“标题大小写”目前的全大写缩写词库还比较少，大家可以反馈提交。</p>
+        <p>原样输出词库只对大小写类转换生效，符号与格式转换会按分隔符规则处理全部文本。</p>
+      </div>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>文本不会离开你的电脑。所有转换由浏览器内的 JavaScript 完成，没有上传、没有服务器、没有账号。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>纯字符串处理，不依赖任何第三方库：正则表达式完成大小写、分隔符与换行转换，词库通过占位符原位保护。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="tcToast" class="tc-toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/text-case.js?v=20261208a" defer></script>
+  <script src="assets/analytics.js?v=20261202c" defer></script>
+</body>
+</html>
