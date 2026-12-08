@@ -1804,3 +1804,81 @@ a.brand { text-decoration: none; color: inherit; }
   .stat-actions { flex-direction: column; }
   .stat-btn { width: 100%; }
 }
+
+/* ===== 图片转 SVG（image-to-svg.html） ===== */
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.thumb.has-img img { display: block; }
+.thumb.has-img .thumb-fallback { display: none; }
+
+.svg-compare {
+  max-width: 880px;
+  margin: 16px auto 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.svg-pane {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+
+.svg-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--primary-soft);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.svg-pane-head span:first-child {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.svg-pane-body {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  padding: 10px;
+  background: rgba(31, 35, 51, 0.04);
+}
+
+.svg-pane-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.svg-checker {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e9ebf3 25%, transparent 25%, transparent 75%, #e9ebf3 75%),
+    linear-gradient(45deg, #e9ebf3 25%, transparent 25%, transparent 75%, #e9ebf3 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.svg-checker img { border-radius: 0; }
+
+@media (max-width: 720px) {
+  .svg-compare { grid-template-columns: 1fr; }
+  .svg-pane-body { min-height: 150px; }
+  .svg-pane-body img { max-height: 240px; }
+}

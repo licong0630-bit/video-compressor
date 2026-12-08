@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 99791623ef83ac32ce5f94fed6a6f97c_85978bdeee1d11f1961f525400f8a581
+    ReservedCode1: d9b3jows9NksbCONa7g6sJgklrFrjtjqh9qm5vTKCZbDnDGZZF7qpHGLZ2NLu+rfo9oEf6g3rTM2jNVcrPPETU0DQA54zmnZzBZKfINkix4n9TfPWD3nbSFy66SOvpejLuu0X3uTRL7qKKHE5srp6ntv4Yk862IOVpmrIb+0QO3Ia0uONLOaBgjumvU=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 99791623ef83ac32ce5f94fed6a6f97c_85978bdeee1d11f1961f525400f8a581
+    ReservedCode2: d9b3jows9NksbCONa7g6sJgklrFrjtjqh9qm5vTKCZbDnDGZZF7qpHGLZ2NLu+rfo9oEf6g3rTM2jNVcrPPETU0DQA54zmnZzBZKfINkix4n9TfPWD3nbSFy66SOvpejLuu0X3uTRL7qKKHE5srp6ntv4Yk862IOVpmrIb+0QO3Ia0uONLOaBgjumvU=
+---
+
 # 使用情况埋点 · 接入与启用说明
 
 本站所有页面已内置一套**隐私安全的元数据埋点**。默认状态下**完全静默**：不发起任何网络请求、不上报任何数据。
@@ -15,7 +26,7 @@
 
 | 字段 | 说明 | 取值示例 |
 | --- | --- | --- |
-| `tool` | 使用的工具 | `video-compress`、`mp4-to-mp3`、`pdf-merge` |
+| `tool` | 使用的工具 | `video-compress`、`mp4-to-mp3`、`pdf-merge`、`image-to-svg` |
 | `page` | 工具所属模块 | `compress` / `convert` / `tools` |
 | `input_type` | 输入文件的**扩展名**（仅首个文件） | `mp4`、`png`、`pdf`、`none` |
 | `input_count` | 文件数量**区间** | `1`、`2_3`、`4_10`、`11_30`、`gt_30` |
@@ -154,8 +165,9 @@ window.MarvisAnalytics.saveConfig({
 | --- | --- | --- | --- |
 | 视频压缩（首页） | `assets/app.js` | `startCompress()` 起手创建句柄；成功 / 取消 / 失败三个出口分别 `jobEnd` | 固定 `video-compress` |
 | 格式转换（19 子页） | `assets/convert.js` | `startConvert()` 起手创建句柄；`.then` 成功、`.catch` 取消、`.catch` 失败三处 `jobEnd` | `document.body.dataset.pair` |
+| 图片转 SVG（1 子页） | `assets/svg-trace.js` | `startTrace()` 起手创建句柄；`.then` 成功、`.catch` 取消、`.catch` 失败三处 `jobEnd` | `document.body.dataset.pair`（固定 `image-to-svg`） |
 | 实用工具（9 子页） | `assets/tools.js` | `startRun()` 起手创建句柄；成功 / 取消 / 失败三处 `jobEnd` | `document.body.dataset.tool` |
-| 全部页面 | 29 个 `*.html` | `</body>` 前一行注入 `analytics.js?v=20261202c` | — |
+| 全部页面 | 30 个 `*.html` | `</body>` 前一行注入 `analytics.js?v=20261202c` | — |
 
 三处调用的写法统一为：
 
@@ -251,3 +263,4 @@ MarvisAnalytics.summary()                     // 一行摘要
 4. 可选：注册三处调用点残留的 `trackCtx` / `trackJob` 变量是无害的（有 `&&` 守卫），可一并清理。
 
 卸载后站点行为与接入前完全一致。
+*（内容由AI生成，仅供参考）*
