@@ -21,7 +21,9 @@
   ];
   var LOAD_TIMEOUT_MS = 15000;
   var MAX_FILE_BYTES = 60 * 1024 * 1024;   // 单文件上限 60MB
-  var TRACE_MAX_SIDE = 1200;               // 参与矢量化的最长边（像素）
+  // 描摹分辨率上限：默认按原图尺寸描摹，只有超过上限才等比缩小。
+  // 早期版本固定缩到 1200px，导致小字、细线、尖角被抹平后出现明显变形，此处上调上限。
+  var TRACE_MAX_SIDE = 3000;               // 参与矢量化的最长边（像素）
   var BIG_PIXELS = 12 * 1024 * 1024;       // 超过约 1200 万像素给出提示
   var ACCEPT_EXT = ['png', 'jpg', 'jpeg'];
 
@@ -208,10 +210,10 @@
     detail.min = '1';
     detail.max = '10';
     detail.step = '1';
-    detail.value = '6';
+    detail.value = '10';
     var detailOut = document.createElement('span');
     detailOut.className = 'opt-value';
-    detailOut.textContent = '6 级';
+    detailOut.textContent = '10 级';
     detail.addEventListener('input', function () {
       detailOut.textContent = detail.value + ' 级';
       syncRangeFill(detail);
@@ -220,7 +222,7 @@
     inlineDetail.appendChild(detailOut);
     var detailScale = document.createElement('div');
     detailScale.className = 'range-scale';
-    detailScale.innerHTML = '<span>1 级（更平滑、路径更少）</span><span>10 级（更贴近原图、路径更多）</span>';
+    detailScale.innerHTML = '<span>1 级（更平滑、路径更少）</span><span>10 级（最贴近原图、字迹最保真）</span>';
     itemDetail.appendChild(labDetail);
     itemDetail.appendChild(inlineDetail);
     itemDetail.appendChild(detailScale);
@@ -294,7 +296,7 @@
     var bg = $('opt-bg');
     return {
       colors: colors ? Number(colors.value) : 16,
-      detail: detail ? Number(detail.value) : 6,
+      detail: detail ? Number(detail.value) : 10,
       keepAlpha: keep ? keep.checked : true,
       bg: bg && bg.value ? bg.value : '#ffffff',
     };
@@ -302,20 +304,27 @@
 
   function buildTraceOptions(o) {
     var d = Math.min(10, Math.max(1, o.detail));
-    // 细节越低 → 容差越大、跳过的碎块越多 → 路径更少、更平滑
-    var tolerance = 0.5 + (10 - d) * 0.5;          // 0.5 ~ 5.0
-    var pathomit = Math.max(0, Math.round((10 - d) * 2.2)); // 0 ~ 20
+    // 保真优先：容差按指数收窄（细节 10 → 0.30，细节 6 → 0.84，细节 1 → 3.0）。
+    // 早期版本容差最严为 0.5、且细节 6 时为 2.5，抗锯齿灰边被整片并入相邻色块，
+    // 是文字笔画糊死、尖角削平的主要成因。
+    var tolerance = 0.3 * Math.pow(1.2915, 10 - d);
+    // 超大图（> 600 万像素）适当抬一点容差下限，避免路径数量爆炸导致页面卡死
+    var px = o.pixels || 0;
+    var floor = px > 6000000 ? 0.45 : 0.3;
+    if (tolerance < floor) tolerance = floor;
+    // 跳过碎块会直接丢掉细笔画与小数点，只有在细节很低时才允许少量跳过
+    var pathomit = Math.round((10 - d) * 0.5);
     return {
-      colorsampling: 2,
+      colorsampling: 1,                     // 确定性采样，避免每次转换结果漂移
       numberofcolors: Math.min(64, Math.max(2, o.colors)),
-      colorquantcycles: o.colors > 32 ? 2 : 3,
+      colorquantcycles: o.colors <= 8 ? 4 : 3,
       mincolorratio: 0,
       ltres: tolerance,
       qtres: tolerance,
       pathomit: pathomit,
-      rightangleenhance: d >= 7,
+      rightangleenhance: d <= 3,            // 仅最低细节时做直角强化，高保真下关闭以免削角
       strokewidth: 0,
-      roundcoords: d >= 8 ? 2 : 1,
+      roundcoords: 2,                       // 坐标保留 2 位小数，减少高分辨率下的轮廓抖动
       viewbox: false,
       desc: false,
       scale: 1,
@@ -457,7 +466,8 @@
       if (state.width * state.height > BIG_PIXELS && el.startHint) {
         el.startHint.textContent =
           '这张图约 ' + Math.round((state.width * state.height) / 10000) / 100 +
-          ' 百万像素，矢量化会先缩到最长边 ' + TRACE_MAX_SIDE + 'px 参与计算，耗时会明显变长。';
+          ' 百万像素，将按 ' + Math.min(TRACE_MAX_SIDE, Math.max(state.width, state.height)) +
+          'px 最长边逐像素描摹（超过 ' + TRACE_MAX_SIDE + 'px 才等比缩小），耗时会明显变长，请耐心等待。';
       }
     };
     probe.onerror = function () {
@@ -539,13 +549,16 @@
         if (el.logLine) {
           el.logLine.textContent =
             '参与矢量化区域：' + frame.w + ' × ' + frame.h +
-            (frame.scaled ? '（原图 ' + state.width + ' × ' + state.height + ' 已等比缩小）' : '') +
+            (frame.scaled
+              ? '（原图 ' + state.width + ' × ' + state.height + ' 超过 ' + TRACE_MAX_SIDE + 'px 上限，已等比缩小）'
+              : '（按原图 1:1 描摹）') +
             ' · 细节 ' + opt.detail + ' 级 · ' + (opt.keepAlpha && state.hasAlpha ? '保留透明背景' : '背景铺底 ' + opt.bg);
         }
         return sleep(60).then(function () {
           if (state.cancel) throw cancelError();
           setProgress('描摹轮廓', 70, '正在把色块描摹成 SVG 路径，图片越复杂越慢…');
           return nextFrame().then(function () {
+            opt.pixels = frame.w * frame.h;
             var svg = tracer.imagedataToSVG(frame.data, buildTraceOptions(opt));
             return { svg: svg, frame: frame };
           });
