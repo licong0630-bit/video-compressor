@@ -2106,3 +2106,17 @@ a.brand { text-decoration: none; color: inherit; }
 /* ---------- 顶部导航：独立工具入口（<a class="site-tab">） ---------- */
 .site-tabs .site-tab { flex: 0 0 auto; }
 .site-tabs a.site-tab { display: inline-flex; align-items: center; }
+
+/* 容器变窄时标签自动换行，避免小屏被裁切 */
+.site-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 18px;
+}
+@media (max-width: 640px) {
+  .site-tabs { width: 100%; margin-bottom: 14px; }
+  .site-tabs .site-tab { flex: 1 1 auto; justify-content: center; text-align: center; padding: 8px 12px; font-size: 13px; }
+}
+.site-tabs .site-tab { white-space: nowrap; }
