@@ -2,10 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>阿氓-便捷工具箱 · 视频压缩 · 格式转换 · 实用工具 · 免费在线（浏览器本地处理，不上传）</title>
-  <meta name="description" content="阿氓-便捷工具箱：免费在线视频压缩、格式转换与实用工具集合，纯浏览器本地处理，文件不上传服务器，无广告、无需登录、无水印。支持视频压缩、MP4 转 MP3、MKV 转 MP4、音频互转、图片转 JPG/WebP、视频转 GIF、PDF 转图片/文本等 19 种转换，以及视频裁剪、提取封面抽帧、变速静音、视频合并、HEIC 转 JPG、图片批量压缩、PDF 合并/拆分/旋转、图片转 SVG、英文大小写转换等 11 个实用工具。" />
-  <meta name="keywords" content="阿氓-便捷工具箱,视频压缩,在线压缩,mp4转mp3,mkv转mp4,图片转换,pdf转图片,视频转gif,视频裁剪,视频合并,视频变速,提取封面,heic转jpg,图片压缩,pdf合并,pdf拆分,pdf旋转,图片转svg,英文大小写转换,全大写,首字母大写,标题大小写,驼峰命名,清除空格,本地处理" />
+  <meta name="description" content="阿氓-便捷工具箱：免费在线视频压缩、文件压缩、格式转换与实用工具集合，纯浏览器本地处理，文件不上传服务器，无广告、无需登录、无水印。支持视频压缩、文件压缩（JPG/PNG/WebP/BMP/GIF 图片压缩，GIF 动图保留动画；Word/Excel/PPT 文档压缩；PDF 压缩）、MP4 转 MP3、MKV 转 MP4、音频互转、图片转 JPG/WebP、视频转 GIF、PDF 转图片/文本等 20 余种转换，以及视频裁剪、提取封面抽帧、变速静音、视频合并、HEIC 转 JPG、图片批量压缩、PDF 合并/拆分/旋转、图片转 SVG、英文大小写转换、文件加密等实用工具。" />
+  <meta name="keywords" content="阿氓-便捷工具箱,视频压缩,文件压缩,图片压缩,gif压缩,动图压缩,office压缩,word压缩,excel压缩,ppt压缩,docx压缩,xlsx压缩,pptx压缩,pdf压缩,在线压缩,mp4转mp3,mkv转mp4,图片转换,pdf转图片,视频转gif,视频裁剪,视频合并,视频变速,提取封面,heic转jpg,pdf合并,pdf拆分,pdf旋转,图片转svg,英文大小写转换,全大写,首字母大写,标题大小写,驼峰命名,清除空格,本地处理" />
   <meta name="theme-color" content="#5b5bd6" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="assets/style.css?v=20261209a" />
@@ -42,8 +45,10 @@
 
     <nav class="site-tabs" role="tablist" aria-label="功能切换">
       <button type="button" class="site-tab active" data-view="compress" role="tab" aria-selected="true" aria-controls="viewCompress">视频压缩</button>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
       <button type="button" class="site-tab" data-view="convert" role="tab" aria-selected="false" aria-controls="viewConvert">格式转换</button>
       <button type="button" class="site-tab" data-view="tools" role="tab" aria-selected="false" aria-controls="viewTools">实用工具</button>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
       <a class="site-tab" href="./text-case.html">英文大小写转换</a>
     </nav>
 
@@ -403,6 +408,21 @@
             <span class="cc-desc">画质滑杆 + 最长边限制，逐张显示压缩率</span>
             <span class="tag-row"><span class="tag">批量压缩</span><span class="tag gray">JPG / PNG / WEBP</span></span>
           </a>
+          <a class="convert-card" href="./image-upscale.html">
+            <span class="cc-flow">图片 <i>→</i> <em>更大尺寸</em></span>
+            <span class="cc-desc">Lanczos3 高质量重采样放大，2x/3x/4x 或自定义尺寸，可加锐化</span>
+            <span class="tag-row"><span class="tag">图片放大</span><span class="tag gray">PNG / JPG / WEBP</span></span>
+          </a>
+          <a class="convert-card" href="./image-watermark.html">
+            <span class="cc-flow">图片 <i>→</i> <em>加水印</em></span>
+            <span class="cc-desc">文字水印或 Logo 水印，九宫格定位与全图平铺，实时预览</span>
+            <span class="tag-row"><span class="tag">图片加水印</span><span class="tag gray">导出 PNG / JPG</span></span>
+          </a>
+          <a class="convert-card" href="./ocr-image-text.html">
+            <span class="cc-flow">图片 <i>→</i> <em>可复制文字</em></span>
+            <span class="cc-desc">中英文识别，显示进度，结果可复制或下载 TXT</span>
+            <span class="tag-row"><span class="tag">图片 OCR</span><span class="tag gray">中文 / 英文</span></span>
+          </a>
         </div>
       </div>
 
@@ -423,6 +443,32 @@
             <span class="cc-flow">PDF <i>→</i> <em>旋转方向</em></span>
             <span class="cc-desc">整份或指定页旋转 90° / 180° / 270°</span>
             <span class="tag-row"><span class="tag">PDF 旋转</span><span class="tag gray">不损清晰度</span></span>
+          </a>
+          <a class="convert-card" href="./html-to-pdf.html">
+            <span class="cc-flow">HTML <i>→</i> <em>PDF</em></span>
+            <span class="cc-desc">粘贴 HTML 片段或填网址自动抓取，实时预览后选纸张、方向与页边距导出</span>
+            <span class="tag-row"><span class="tag">HTML 转 PDF</span><span class="tag gray">A4 / A3 / Letter</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="convert-group">
+        <div class="convert-group-head"><h3>其他工具</h3><span>压缩、加密与结构化整理</span></div>
+        <div class="convert-grid">
+          <a class="convert-card" href="./file-compress.html">
+            <span class="cc-flow">图片 / Office / PDF <i>→</i> <em>更小体积</em></span>
+            <span class="cc-desc">批量压缩 JPG/PNG/WebP/BMP（GIF 保留动画）、压缩 docx/xlsx/pptx 内嵌图片、PDF 无损重存或扫描件图片化</span>
+            <span class="tag-row"><span class="tag">文件压缩</span><span class="tag gray">本地处理</span></span>
+          </a>
+          <a class="convert-card" href="./file-encrypt.html">
+            <span class="cc-flow">文件 <i>→</i> <em>原名.png.enc</em></span>
+            <span class="cc-desc">AES-GCM 256 + PBKDF2 派生，加密保留原扩展名，凭密码还原原文件名与内容</span>
+            <span class="tag-row"><span class="tag">文件加密解密</span><span class="tag gray">Web Crypto</span></span>
+          </a>
+          <a class="convert-card" href="./markdown-mindmap.html">
+            <span class="cc-flow">Markdown <i>→</i> <em>思维导图</em></span>
+            <span class="cc-desc">标题与列表自动成图，可导出 SVG、交互 HTML 或 PNG</span>
+            <span class="tag-row"><span class="tag">Markdown 转导图</span><span class="tag gray">SVG / PNG</span></span>
           </a>
         </div>
       </div>

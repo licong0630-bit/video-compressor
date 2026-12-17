@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · Markdown 转思维导图 · 免费在线（浏览器本地处理，不上传）</title>
+  <meta name="description" content="免费在线 Markdown 转思维导图：粘贴 Markdown（标题层级/列表）实时生成可缩放思维导图，支持导出 SVG、可交互 HTML 与 PNG，浏览器本地处理不上传。" />
+  <meta name="keywords" content="Markdown转思维导图,markmap,思维导图生成,md转脑图,在线思维导图,导出SVG,免费,本地处理,不上传" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261215a" />
+</head>
+<body data-tool="markdown-mindmap">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制 ES 模块加载。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/markdown-mindmap.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="3.2" y="5.6" width="12.4" height="12.8" rx="2.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15.6 10.4l4.4-2.6v8.4l-4.4-2.6z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓-便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">Markdown 转思维导图</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>Markdown 转思维导图</h2>
+        <p class="intro-sub">把 Markdown 的标题层级与列表结构转成思维导图，支持鼠标滚轮缩放、拖拽平移，可导出 SVG、可交互 HTML 或 PNG 图片。适合整理大纲、会议结构、读书笔记。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          Markdown 内容在浏览器本地渲染，不上传服务器
+        </p>
+      </section>
+
+      <div class="tool-split">
+        <div>
+          <div class="field" style="margin-bottom:10px">
+            <span class="field-label">Markdown 内容（首行为中心主题）</span>
+            <textarea id="mdInput" class="code-area" spellcheck="false" style="min-height:360px"></textarea>
+          </div>
+          <div class="row-inline">
+            <button id="renderBtn" class="btn primary small" type="button">生成思维导图</button>
+            <button id="sampleBtn" class="btn ghost small" type="button">恢复示例</button>
+            <button id="clearBtn" class="btn ghost small" type="button">清空</button>
+            <span class="subtle" id="mdCount"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="field" style="margin-bottom:10px">
+            <span class="field-label">思维导图预览（滚轮缩放 / 拖拽平移）</span>
+            <svg id="mmSvg" class="mm-svg" role="img" aria-label="思维导图预览"></svg>
+          </div>
+          <div class="row-inline">
+            <button id="fitBtn" class="btn ghost small" type="button">适应窗口</button>
+            <button id="svgBtn" class="btn ghost small" type="button">导出 SVG</button>
+            <button id="htmlBtn" class="btn ghost small" type="button">导出交互 HTML</button>
+            <button id="pngBtn" class="btn ghost small" type="button">导出 PNG</button>
+          </div>
+          <p class="hint" id="mmHint">首次生成需要从 CDN 加载 markmap 渲染库（约 30KB），请保持网络通畅。</p>
+        </div>
+      </div>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>Markdown 内容与生成的导图都在浏览器内处理，不会上传到任何服务器，也没有账号与记录留存。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>使用 markmap（markmap-lib + markmap-view，CDN 引入）解析 Markdown 并渲染 SVG；交互 HTML 导出使用 markmap-autoloader，双击打开即可缩放浏览。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript 与 ES 模块，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/analytics.js?v=20261215a" defer></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var LIB_LIB = 'https://cdn.jsdelivr.net/npm/markmap-lib@0.18.12/+esm';
+    var LIB_VIEW = 'https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/+esm';
+    var LIB_AUTOLOADER = 'https://cdn.jsdelivr.net/npm/markmap-autoloader@0.18.12/dist/index.js';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var mdInput = $('mdInput');
+    var svgEl = $('mmSvg');
+    var renderBtn = $('renderBtn');
+    var sampleBtn = $('sampleBtn');
+    var clearBtn = $('clearBtn');
+    var fitBtn = $('fitBtn');
+    var svgBtn = $('svgBtn');
+    var htmlBtn = $('htmlBtn');
+    var pngBtn = $('pngBtn');
+    var mdCount = $('mdCount');
+    var mmHint = $('mmHint');
+    var errorBox = $('errorBox');
+
+    var SAMPLE = [
+      '# 阿氓工具箱 · 2026 路线图',
+      '',
+      '## 视频工具',
+      '- 视频压缩',
+      '  - 目标体积控制',
+      '  - 分辨率预设',
+      '- 视频剪辑',
+      '  - 裁剪 / 拼接',
+      '  - 变速与倒放',
+      '  - 提取帧',
+      '',
+      '## 图片工具',
+      '- 格式转换',
+      '  - JPG / PNG / WebP / HEIC',
+      '- 图片压缩',
+      '- 图片加水印',
+      '- 图片文字识别 OCR',
+      '',
+      '## PDF 工具',
+      '- 合并 / 拆分 / 旋转',
+      '- 转图片与文本',
+      '- HTML 转 PDF',
+      '',
+      '## 实用工具',
+      '- 文本大小写转换',
+      '- 文件加密解密',
+      '- Markdown 转思维导图',
+      '',
+      '## 交付节奏',
+      '- Q1：本地可用',
+      '- Q2：静态托管上线',
+      '- Q3：体验优化与文档完善'
+    ].join('\n');
+
+    var libs = null;
+    var transformer = null;
+    var markmap = null;
+    var lastRoot = null;
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    function updateCount() {
+      var lines = mdInput.value.split('\n').filter(function (l) { return l.trim(); }).length;
+      mdCount.textContent = mdInput.value.length + ' 字符 · ' + lines + ' 行';
+    }
+
+    function loadLibs() {
+      if (libs) return Promise.resolve(libs);
+      return Promise.all([
+        import(LIB_LIB),
+        import(LIB_VIEW)
+      ]).then(function (mods) {
+        libs = {
+          Transformer: mods[0].Transformer,
+          Markmap: mods[1].Markmap,
+          loadCSS: mods[1].loadCSS,
+          loadJS: mods[1].loadJS
+        };
+        return libs;
+      });
+    }
+
+    function renderMindmap() {
+      var md = mdInput.value.trim();
+      if (!md) { showError('Markdown 内容为空，请先输入内容。'); return; }
+      clearError();
+      mmHint.textContent = '正在渲染…';
+
+      loadLibs().then(function (L) {
+        if (!transformer) transformer = new L.Transformer();
+        var result = transformer.transform(md);
+        lastRoot = result.root;
+
+        // 按需加载 markmap 用到的可选资源（如公式、代码高亮）；失败不影响主流程
+        try {
+          if (transformer.getUsedAssets && result.features) {
+            var assets = transformer.getUsedAssets(result.features);
+            if (assets && assets.styles && assets.styles.length && L.loadCSS) L.loadCSS(assets.styles);
+            if (assets && assets.scripts && assets.scripts.length && L.loadJS) L.loadJS(assets.scripts);
+          }
+        } catch (e) { /* 可选资源失败可忽略 */ }
+
+        var opts = {
+          duration: 320,
+          spacingVertical: 8,
+          spacingHorizontal: 80,
+          paddingX: 12,
+          autoFit: true,
+          initialExpandLevel: -1,
+          colorFreezeLevel: 2,
+          maxWidth: 320
+        };
+
+        if (!markmap) {
+          markmap = L.Markmap.create(svgEl, opts, result.root);
+        } else {
+          markmap.setOptions(opts);
+          markmap.setData(result.root);
+          markmap.fit();
+        }
+        mmHint.textContent = '已生成。可滚轮缩放、拖拽平移，或点击按钮导出。';
+      }).catch(function (err) {
+        mmHint.textContent = '首次生成需要从 CDN 加载 markmap 渲染库。';
+        showError('思维导图渲染库加载失败：' + (err && err.message ? err.message : err) + ' 请检查网络或改用本地服务器打开页面。');
+      });
+    }
+
+    function scheduleRender() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(renderMindmap, 700);
+    }
+    var timer = null;
+
+    mdInput.addEventListener('input', function () {
+      updateCount();
+      scheduleRender();
+    });
+    renderBtn.addEventListener('click', renderMindmap);
+    sampleBtn.addEventListener('click', function () {
+      mdInput.value = SAMPLE;
+      updateCount();
+      clearError();
+      renderMindmap();
+    });
+    clearBtn.addEventListener('click', function () {
+      mdInput.value = '';
+      updateCount();
+      clearError();
+      if (markmap) { markmap.setData({ content: '（空）', children: [] }); }
+    });
+    fitBtn.addEventListener('click', function () {
+      if (markmap) markmap.fit();
+    });
+
+    function svgString() {
+      var clone = svgEl.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+      var rect = svgEl.getBoundingClientRect();
+      var w = Math.round(rect.width || 900);
+      var h = Math.round(rect.height || 520);
+      clone.setAttribute('width', w);
+      clone.setAttribute('height', h);
+      clone.setAttribute('style', 'background:#ffffff');
+      var style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      style.textContent = 'text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}';
+      clone.insertBefore(style, clone.firstChild);
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+    }
+
+    function downloadBlob(blob, name) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+
+    svgBtn.addEventListener('click', function () {
+      if (!lastRoot) { showError('请先生成思维导图再导出。'); return; }
+      var svg = svgString();
+      downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'mindmap.svg');
+    });
+
+    htmlBtn.addEventListener('click', function () {
+      var md = mdInput.value;
+      if (!md.trim()) { showError('Markdown 内容为空，无法导出。'); return; }
+      var safe = md.replace(/<\/script/gi, '<\\/script');
+      var doc = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8" />\n' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1" />\n<title>思维导图</title>\n' +
+        '<style>html,body{margin:0;padding:0;height:100%;background:#fff}' +
+        '.markmap{width:100%;height:100vh}</style>\n' +
+        '<script src="' + LIB_AUTOLOADER + '"><\/script>\n' +
+        '</head>\n<body>\n<div class="markmap">\n<script type="text/template">\n' + safe + '\n<\/script>\n</div>\n</body>\n</html>\n';
+      downloadBlob(new Blob([doc], { type: 'text/html;charset=utf-8' }), 'mindmap.html');
+    });
+
+    var HTI_SRC = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js?v=20261215a';
+    var htiPromise = null;
+    function loadHti() {
+      if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
+      if (htiPromise) return htiPromise;
+      htiPromise = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = HTI_SRC;
+        s.onload = function () {
+          if (window.htmlToImage) resolve(window.htmlToImage);
+          else { htiPromise = null; reject(new Error('PNG 渲染库未就绪')); }
+        };
+        s.onerror = function () { htiPromise = null; reject(new Error('PNG 渲染库加载失败')); };
+        document.head.appendChild(s);
+      });
+      return htiPromise;
+    }
+
+    pngBtn.addEventListener('click', function () {
+      if (!lastRoot) { showError('请先生成思维导图再导出。'); return; }
+      clearError();
+      var oldText = pngBtn.textContent;
+      pngBtn.disabled = true;
+      pngBtn.textContent = '导出中…';
+      var rect = svgEl.getBoundingClientRect();
+      var w = Math.max(1, Math.round(rect.width || 900));
+      var h = Math.max(1, Math.round(rect.height || 520));
+      loadHti().then(function (hti) {
+        return hti.toPng(svgEl, {
+          backgroundColor: '#ffffff',
+          width: w,
+          height: h,
+          canvasWidth: w * 2,
+          canvasHeight: h * 2
+        });
+      }).then(function (dataUrl) {
+        return fetch(dataUrl).then(function (r) { return r.blob(); });
+      }).then(function (blob) {
+        downloadBlob(blob, 'mindmap.png');
+        pngBtn.disabled = false;
+        pngBtn.textContent = oldText;
+      }).catch(function (e) {
+        pngBtn.disabled = false;
+        pngBtn.textContent = oldText;
+        showError('PNG 导出失败：' + (e && e.message ? e.message : e) + '。可改用「导出 SVG」或「导出交互 HTML」。');
+      });
+    });
+
+    mdInput.value = SAMPLE;
+    updateCount();
+    renderMindmap();
+
+    if (location.protocol === 'file:') {
+      var tip = $('protocolTip');
+      if (tip) tip.classList.remove('hidden');
+    }
+    var tipClose = $('protocolTipClose');
+    if (tipClose) {
+      tipClose.addEventListener('click', function () {
+        var t = $('protocolTip');
+        if (t) t.classList.add('hidden');
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

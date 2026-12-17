@@ -1,3 +1,20 @@
 node_modules/
 .DS_Store
 *.log
+
+# 编辑过程中的临时备份（ai-upscale.js.bak / .bak2 等，勿入库）
+*.bak
+*.bak2
+*.bak*
+assets/**/*.bak*
+
+# ===== 模型文件分层策略（规则见 assets/models/models-manifest.json 与 docs/MODELS.md）=====
+# 中大型模型（>33MiB 且 <=100MiB）：不入库，运行时按 manifest 的 urls 下载并缓存到 IndexedDB
+assets/models/RealESRGAN_x4plus.onnx
+# 其他大权重/原始 pth 一律不入库
+assets/models/*.pth
+assets/models/*.bin
+assets/models/_downloads/
+# 内联产物（base64 打包，合计约 17.5MiB，可由 tools/build-inline.py 本地重新生成，不入库）
+assets/models/inline/
+assets/vendor/ort/inline/

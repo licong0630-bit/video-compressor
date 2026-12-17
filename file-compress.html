@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 文件压缩 · 免费在线压缩图片 / Word / PDF（本地处理，不上传）</title>
+  <meta name="description" content="免费在线文件压缩：批量压缩 JPG/PNG/WebP/BMP 图片（GIF 动图保留动画）、压缩 Word/Excel/PPT 文档内的图片、压缩 PDF（无损重存或扫描件图片化压缩）。全部在浏览器本地完成，文件不上传。" />
+  <meta name="keywords" content="文件压缩,图片压缩,jpg压缩,png压缩,webp压缩,gif压缩,动图压缩,office压缩,word压缩,excel压缩,ppt压缩,docx压缩,xlsx压缩,pptx压缩,pdf压缩,在线压缩,免费,本地处理,不上传" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261216a" />
+</head>
+<body data-tool="file-compress">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/file-compress.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="3.2" y="5.6" width="12.4" height="12.8" rx="2.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15.6 10.4l4.4-2.6v8.4l-4.4-2.6z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓-便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab active" href="./file-compress.html" aria-current="page">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab" href="./index.html#tools">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <span class="cur">文件压缩</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>文件压缩</h2>
+        <p class="intro-sub">三类文件、一个页面：<b>图片</b>（JPG / PNG / WebP / BMP，GIF 动图保留动画）、<b>Office 文档</b>（docx / xlsx / pptx 内嵌图片）、<b>PDF</b>（无损重存或扫描件图片化压缩）。压缩前后体积、节省比例逐项列明，效果不佳会如实标注。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          文件只在浏览器内存中处理，不上传、不落盘；关闭页面即清除
+        </p>
+      </section>
+
+      <div class="settings" style="margin-top:0;padding-top:0;border-top:0">
+        <div class="field">
+          <span class="field-label">压缩类型</span>
+          <div class="segmented" id="fcTabs" role="tablist" aria-label="压缩类型">
+            <button class="seg-btn active" type="button" role="tab" data-fc-tab="image" aria-selected="true" aria-controls="sec-image">图片压缩</button>
+            <button class="seg-btn" type="button" role="tab" data-fc-tab="office" aria-selected="false" aria-controls="sec-office">Office 文档</button>
+            <button class="seg-btn" type="button" role="tab" data-fc-tab="pdf" aria-selected="false" aria-controls="sec-pdf">PDF 压缩</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 图片压缩 ============ -->
+      <section id="sec-image" class="fc-section" role="tabpanel" aria-label="图片压缩">
+        <div id="imgDrop" class="dropzone" tabindex="0" role="button" aria-label="点击选择图片，或拖拽图片到此处">
+          <input type="file" id="imgInput" class="file-input-hidden" accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,image/jpeg,image/png,image/webp,image/bmp,image/gif" multiple />
+          <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+              <rect x="3.4" y="5.2" width="17.2" height="13.6" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+              <circle cx="8.6" cy="10.2" r="1.6" fill="currentColor" />
+              <path d="M4.6 16.6l4.6-4.4 3.2 3 2.6-2.4 3.8 3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg></div>
+          <p class="dz-title">拖拽图片到此处，或 <span class="link">点击选择图片</span></p>
+          <p class="dz-hint">支持 JPG / JPEG / PNG / WebP / BMP / GIF；可批量多选，单次最多 60 个，单个不超过 512 MB</p>
+        </div>
+
+        <p id="imgEmpty" class="fc-empty">尚未选择文件</p>
+        <div id="imgList" class="fc-file-list"></div>
+
+        <div class="settings">
+          <div class="field">
+            <span class="field-label">输出格式</span>
+            <select id="imgFormat" class="opt-text">
+              <option value="keep" selected>保持原格式</option>
+              <option value="jpeg">转 JPEG（有损，体积更小）</option>
+              <option value="webp">转 WebP（有损，体积最小）</option>
+            </select>
+            <p class="fc-field-note">BMP 浏览器无法回写，选择「保持原格式」时输出 PNG。</p>
+          </div>
+          <div class="field">
+            <span class="field-label">质量（30–100，越高越清晰）</span>
+            <div class="fc-inline">
+              <input type="range" id="imgQuality" class="range-input" min="30" max="100" step="1" value="82" />
+              <span class="static-value" id="imgQualityLabel">82</span>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">最大边长（400–4000 px，超出按比例缩小）</span>
+            <div class="fc-inline">
+              <input type="range" id="imgMaxEdge" class="range-input" min="400" max="4000" step="100" value="1920" />
+              <span class="static-value" id="imgMaxEdgeLabel">1920 px</span>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">背景色（仅转 JPEG/WebP 或 GIF 合成时使用）</span>
+            <div class="fc-inline">
+              <input type="color" id="imgBg" class="fc-color" value="#ffffff" aria-label="背景色" />
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">GIF 帧率上限</span>
+            <select id="imgGifFps" class="opt-text">
+              <option value="0" selected>保持原帧率</option>
+              <option value="20">最高 20 fps</option>
+              <option value="12">最高 12 fps（更小）</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="field-label">GIF 调色板</span>
+            <select id="imgGifColors" class="opt-text">
+              <option value="256" selected>256 色（原画质）</option>
+              <option value="128">128 色</option>
+              <option value="64">64 色（更小）</option>
+              <option value="32">32 色（最小）</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="fc-tip">
+          <b>关于 PNG：</b>PNG 是无损格式，用 Canvas 重新编码通常<b>不会</b>减小体积（反而可能变大）。因此本页对 PNG 只做两件事：① 按「最大边长」真实缩放像素，缩放后正常减小；② 若你选择「转 JPEG / WebP」，才会走有损压缩（透明区域会填充上面的背景色）。本页不宣称「PNG 无损压缩」有效。
+        </p>
+        <p class="fc-tip">
+          <b>关于 GIF：</b>动图会用 gifuct-js 解码<b>全部帧</b>、再逐帧重绘并用 gifenc 重新编码，动画完整保留（可降采样、限帧率、减色），不会只留首帧。
+        </p>
+
+        <div class="fc-btnrow">
+          <button id="imgStart" class="btn primary" type="button" disabled>开始压缩</button>
+          <button id="imgZip" class="btn ghost small hidden" type="button" disabled>打包下载（ZIP）</button>
+          <button id="imgReset" class="btn ghost small hidden" type="button">清空</button>
+        </div>
+        <p id="imgError" class="error-box hidden" role="alert"></p>
+
+        <section id="imgProgress" class="panel hidden fc-progress" aria-live="polite">
+          <div class="progress-head">
+            <span id="imgStage">准备中</span>
+            <span id="imgPct" class="percent">0%</span>
+          </div>
+          <div class="progress-track"><div id="imgFill" class="progress-fill"></div></div>
+          <p class="fc-progress-text hint">正在初始化…</p>
+        </section>
+
+        <div id="imgSummary" class="fc-summary hidden"></div>
+        <div id="imgResults" class="fc-result-list"></div>
+      </section>
+
+      <!-- ============ Office 文档压缩 ============ -->
+      <section id="sec-office" class="fc-section hidden" role="tabpanel" aria-label="Office 文档压缩">
+        <div id="offDrop" class="dropzone" tabindex="0" role="button" aria-label="点击选择 Office 文档，或拖拽到此处">
+          <input type="file" id="offInput" class="file-input-hidden" accept=".docx,.xlsx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple />
+          <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+              <path d="M6.4 3.6h7.2l4.4 4.4v12.4a1.6 1.6 0 0 1-1.6 1.6H6.4a1.6 1.6 0 0 1-1.6-1.6V5.2a1.6 1.6 0 0 1 1.6-1.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M13.4 3.8V8h4.2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            </svg></div>
+          <p class="dz-title">拖拽文档到此处，或 <span class="link">点击选择文档</span></p>
+          <p class="dz-hint">支持 .docx / .xlsx / .pptx（Office 2007+ 格式）；可批量，单次最多 20 个</p>
+        </div>
+
+        <p id="offEmpty" class="fc-empty">尚未选择文件</p>
+        <div id="offList" class="fc-file-list"></div>
+
+        <div class="settings">
+          <div class="field">
+            <span class="field-label">媒体图片质量（30–100）</span>
+            <div class="fc-inline">
+              <input type="range" id="offQuality" class="range-input" min="30" max="100" step="1" value="75" />
+              <span class="static-value" id="offQualityLabel">75</span>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">媒体图片最大边长（400–4000 px）</span>
+            <div class="fc-inline">
+              <input type="range" id="offMaxEdge" class="range-input" min="400" max="4000" step="100" value="1600" />
+              <span class="static-value" id="offMaxEdgeLabel">1600 px</span>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">可选处理</span>
+            <label class="opt-check">
+              <input type="checkbox" id="offPngToJpeg" />
+              把 media 里的 PNG 转成 JPEG（体积更小，会同步改写文档内关系引用）
+            </label>
+          </div>
+        </div>
+
+        <p class="warn-box">
+          <b>请先解密：</b>受密码保护的 Office 文档无法在浏览器内解包，请先用 Office / WPS 取消密码后再上传压缩。<br />
+          <b>只动图片，不动内容：</b>仅压缩 <code>word/media</code>、<code>xl/media</code>、<code>ppt/media</code> 下的图片二进制；正文、公式、样式、动画、批注等非图片内容一律不修改。单个图片压缩失败会跳过并单独列出原因，不影响其它图片。
+        </p>
+
+        <div class="fc-btnrow">
+          <button id="offStart" class="btn primary" type="button" disabled>开始压缩</button>
+          <button id="offZip" class="btn ghost small hidden" type="button" disabled>打包下载（ZIP）</button>
+          <button id="offReset" class="btn ghost small hidden" type="button">清空</button>
+        </div>
+        <p id="offError" class="error-box hidden" role="alert"></p>
+
+        <section id="offProgress" class="panel hidden fc-progress" aria-live="polite">
+          <div class="progress-head">
+            <span id="offStage">准备中</span>
+            <span id="offPct" class="percent">0%</span>
+          </div>
+          <div class="progress-track"><div id="offFill" class="progress-fill"></div></div>
+          <p class="fc-progress-text hint">正在初始化…</p>
+        </section>
+
+        <div id="offSummary" class="fc-summary hidden"></div>
+        <div id="offResults" class="fc-result-list"></div>
+      </section>
+
+      <!-- ============ PDF 压缩 ============ -->
+      <section id="sec-pdf" class="fc-section hidden" role="tabpanel" aria-label="PDF 压缩">
+        <div id="pdfDrop" class="dropzone" tabindex="0" role="button" aria-label="点击选择 PDF，或拖拽到此处">
+          <input type="file" id="pdfInput" class="file-input-hidden" accept=".pdf,application/pdf" multiple />
+          <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+              <path d="M6.4 3.6h7.2l4.4 4.4v12.4a1.6 1.6 0 0 1-1.6 1.6H6.4a1.6 1.6 0 0 1-1.6-1.6V5.2a1.6 1.6 0 0 1 1.6-1.6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M8.6 13.4h1.8m0 0v4.2m0-4.2h1.6a1.5 1.5 0 0 1 0 3H10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg></div>
+          <p class="dz-title">拖拽 PDF 到此处，或 <span class="link">点击选择 PDF</span></p>
+          <p class="dz-hint">支持 .pdf；可批量，单次最多 10 个</p>
+        </div>
+
+        <p id="pdfEmpty" class="fc-empty">尚未选择文件</p>
+        <div id="pdfList" class="fc-file-list"></div>
+
+        <div class="settings">
+          <div class="field">
+            <span class="field-label">压缩模式</span>
+            <div class="segmented" role="group" aria-label="PDF 压缩模式">
+              <label class="seg-btn"><input type="radio" name="pdfMode" value="lossless" checked /> 无损优化（重存）</label>
+              <label class="seg-btn"><input type="radio" name="pdfMode" value="raster" /> 图片化压缩（扫描件）</label>
+            </div>
+          </div>
+          <div class="field" id="pdfMetaBox">
+            <span class="field-label">元数据</span>
+            <label class="opt-check">
+              <input type="checkbox" id="pdfStripMeta" checked />
+              剔除文档元数据（标题、作者、产生器等信息）
+            </label>
+            <p class="fc-field-note">无损模式不改动任何页面内容，仅重写文件并清空元数据；体积下降幅度取决于原文件的冗余结构，可能很小甚至为 0。</p>
+          </div>
+          <div class="field hidden" id="pdfRasterBox">
+            <span class="field-label">渲染 DPI</span>
+            <select id="pdfDpi" class="opt-text">
+              <option value="100">100 DPI（最小）</option>
+              <option value="150" selected>150 DPI（推荐扫描件）</option>
+              <option value="200">200 DPI（更清晰）</option>
+            </select>
+            <span class="field-label" style="margin-top:10px">JPEG 质量（30–100）</span>
+            <div class="fc-inline">
+              <input type="range" id="pdfQuality" class="range-input" min="30" max="100" step="1" value="70" />
+              <span class="static-value" id="pdfQualityLabel">70</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="warn-box">
+          <b>图片化压缩的代价：</b>该模式把每一页按所选 DPI 渲染成 JPEG 再重建 PDF，<b>文字会变成图片，不可选中、不可搜索、不可复制</b>（也不再是矢量内容）。仅推荐用于<b>扫描件 / 图片型 PDF</b>；合同、论文等以文字为主的 PDF 请用「无损优化」。
+        </p>
+        <p class="fc-tip">
+          若压缩后体积反而变大，结果行会明确标注「不建议使用」，不会伪装成压缩成功。已加密的 PDF 需先解密后再处理。
+        </p>
+
+        <div class="fc-btnrow">
+          <button id="pdfStart" class="btn primary" type="button" disabled>开始压缩</button>
+          <button id="pdfZip" class="btn ghost small hidden" type="button" disabled>打包下载（ZIP）</button>
+          <button id="pdfReset" class="btn ghost small hidden" type="button">清空</button>
+        </div>
+        <p id="pdfError" class="error-box hidden" role="alert"></p>
+
+        <section id="pdfProgress" class="panel hidden fc-progress" aria-live="polite">
+          <div class="progress-head">
+            <span id="pdfStage">准备中</span>
+            <span id="pdfPct" class="percent">0%</span>
+          </div>
+          <div class="progress-track"><div id="pdfFill" class="progress-fill"></div></div>
+          <p class="fc-progress-text hint">正在初始化…</p>
+        </section>
+
+        <div id="pdfSummary" class="fc-summary hidden"></div>
+        <div id="pdfResults" class="fc-result-list"></div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="foot-grid">
+          <div>
+            <h4>隐私</h4>
+            <p>文件不会离开你的电脑。解包、解码、重编码全部由浏览器内的 JavaScript 完成，没有上传、没有服务器、没有账号。</p>
+          </div>
+          <div>
+            <h4>实现</h4>
+            <p>图片走浏览器原生 Canvas 编码；GIF 用 gifuct-js 解码全部帧 + gifenc 重新编码；Office 用 JSZip 解包后仅压缩 media 内图片；PDF 用 pdf-lib 重存、或 pdfjs-dist 渲染后重建。</p>
+          </div>
+          <div>
+            <h4>说明</h4>
+            <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html">首页</a> 查看。</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/file-compress.js?v=20261216a" defer></script>
+  <script src="assets/analytics.js?v=20261216a" defer></script>
+  <script>
+    (function () {
+      if (location.protocol !== 'file:') return;
+      var tip = document.getElementById('protocolTip');
+      if (tip) tip.classList.remove('hidden');
+      var close = document.getElementById('protocolTipClose');
+      if (close) {
+        close.addEventListener('click', function () {
+          tip.classList.add('hidden');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

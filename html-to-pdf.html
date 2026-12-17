@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · HTML 转 PDF · 免费在线（浏览器本地处理，不上传）</title>
+  <meta name="description" content="免费在线 HTML 转 PDF：左侧输入 HTML 片段或粘贴网址抓取网页，右侧实时预览，可选 A4/A3/Letter、纵向横向、页边距，一键导出 PDF，浏览器本地处理不上传。" />
+  <meta name="keywords" content="HTML转PDF,网页转PDF,HTML导出PDF,html2pdf,在线转PDF,免费,本地处理,不上传" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261215a" />
+</head>
+<body data-tool="html-to-pdf">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/html-to-pdf.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="3.2" y="5.6" width="12.4" height="12.8" rx="2.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15.6 10.4l4.4-2.6v8.4l-4.4-2.6z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓-便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">HTML 转 PDF</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>HTML 转 PDF</h2>
+        <p class="intro-sub">把 HTML 片段渲染成 PDF：左侧写 HTML 或粘贴网址自动抓取网页，右侧实时预览，可设纸张大小、方向与页边距，一键导出。适合快速制作通知、报价单、简易报表。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          HTML 内容在浏览器本地渲染与导出，不上传服务器
+        </p>
+      </section>
+
+      <div class="settings" style="margin-top:0;padding-top:0;border-top:0">
+        <div class="field">
+          <span class="field-label">纸张与排版</span>
+          <div class="row-inline">
+            <select id="paperSel" class="opt-select">
+              <option value="a4" selected>A4（210 × 297 mm）</option>
+              <option value="a3">A3（297 × 420 mm）</option>
+              <option value="letter">Letter（215.9 × 279.4 mm）</option>
+            </select>
+            <select id="orientSel" class="opt-select">
+              <option value="portrait" selected>纵向</option>
+              <option value="landscape">横向</option>
+            </select>
+            <select id="marginSel" class="opt-select">
+              <option value="0">页边距 0 mm</option>
+              <option value="5">页边距 5 mm</option>
+              <option value="10">页边距 10 mm</option>
+              <option value="12" selected>页边距 12 mm</option>
+              <option value="15">页边距 15 mm</option>
+              <option value="20">页边距 20 mm</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field url-import">
+        <span class="field-label">从网址获取 HTML（可选）</span>
+        <div class="row-inline">
+          <input id="urlInput" class="text-input url-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/page.html" />
+          <button id="fetchBtn" class="btn ghost small" type="button">获取网页 HTML</button>
+          <span class="subtle" id="urlStatus"></span>
+        </div>
+        <p class="hint url-privacy">抓取顺序：先直接请求，若目标站点不允许跨域则自动改用公共 CORS 代理重试；使用代理抓取时网址会被发送到第三方服务，敏感页面请勿使用。</p>
+      </div>
+
+      <div class="tool-split" style="margin-top:6px">
+        <div>
+          <div class="field" style="margin-bottom:10px">
+            <span class="field-label">HTML 片段（支持行内样式与 style 标签）</span>
+            <textarea id="htmlInput" class="code-area" spellcheck="false"></textarea>
+          </div>
+          <div class="row-inline">
+            <button id="sampleBtn" class="btn ghost small" type="button">恢复示例</button>
+            <button id="clearBtn" class="btn ghost small" type="button">清空</button>
+            <span class="subtle" id="charCount"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="field" style="margin-bottom:10px">
+            <span class="field-label">实时预览（按所选纸张与页边距渲染）</span>
+            <iframe id="previewFrame" class="preview-frame tall" title="HTML 预览" sandbox=""></iframe>
+          </div>
+          <div class="actions" style="margin-top:6px;text-align:left">
+            <button id="exportBtn" class="btn primary" type="button">导出 PDF</button>
+          </div>
+          <p class="hint" id="exportHint">导出时会按所选纸张与页边距分页，长内容自动续页；导出前会等待字体与图片加载完成。PDF 渲染引擎为 html2pdf.js（首次导出需下载约 900KB，请保持网络通畅）。</p>
+        </div>
+      </div>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>HTML 内容不离开你的电脑，预览与导出都在浏览器内完成，没有上传、没有服务器、没有账号。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>预览使用 iframe srcdoc 实时渲染；导出使用 html2pdf.js（jsPDF + html2canvas，CDN 引入），按所选纸张分页合成 PDF。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/analytics.js?v=20261215a" defer></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var HTML2PDF_JS = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var htmlInput = $('htmlInput');
+    var previewFrame = $('previewFrame');
+    var paperSel = $('paperSel');
+    var orientSel = $('orientSel');
+    var marginSel = $('marginSel');
+    var exportBtn = $('exportBtn');
+    var exportHint = $('exportHint');
+    var sampleBtn = $('sampleBtn');
+    var clearBtn = $('clearBtn');
+    var charCount = $('charCount');
+    var errorBox = $('errorBox');
+    var urlInput = $('urlInput');
+    var fetchBtn = $('fetchBtn');
+    var urlStatus = $('urlStatus');
+
+    var SAMPLE = [
+      '<h1 style="font-size:26px;margin:0 0 6px;color:#1a1b2e">项目交付确认单</h1>',
+      '<p style="margin:0 0 18px;color:#6c7085;font-size:13px">编号：AM-2026-1215　|　开具日期：2026-12-15</p>',
+      '<table style="width:100%;border-collapse:collapse;font-size:13px">',
+      '  <tbody>',
+      '    <tr><th style="border:1px solid #d8dae9;padding:8px 10px;background:#f4f5fb;text-align:left;width:34%">客户名称</th><td style="border:1px solid #d8dae9;padding:8px 10px">示例科技有限公司</td></tr>',
+      '    <tr><th style="border:1px solid #d8dae9;padding:8px 10px;background:#f4f5fb;text-align:left">交付内容</th><td style="border:1px solid #d8dae9;padding:8px 10px">本地静态工具箱站点（46 个工具页）</td></tr>',
+      '    <tr><th style="border:1px solid #d8dae9;padding:8px 10px;background:#f4f5fb;text-align:left">交付方式</th><td style="border:1px solid #d8dae9;padding:8px 10px">本地目录交付，静态托管部署</td></tr>',
+      '  </tbody>',
+      '</table>',
+      '<h2 style="font-size:17px;margin:22px 0 8px">验收说明</h2>',
+      '<ol style="font-size:13px;line-height:1.9;padding-left:20px;margin:0">',
+      '  <li>所有工具均为纯前端实现，文件不上传服务器。</li>',
+      '  <li>页面在 Chrome / Safari / Edge 的最新版本下可用。</li>',
+      '  <li>如需新增工具，直接在页面目录中添加 HTML 文件并登记入口。</li>',
+      '</ol>',
+      '<p style="margin-top:24px;font-size:13px;color:#6c7085">备注：本示例仅用于演示排版效果，可自由替换为你的内容。</p>'
+    ].join('\n');
+
+    var BASE_CSS = [
+      'html,body{margin:0;padding:0;background:#fff}',
+      'body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;',
+      'font-size:14px;line-height:1.7;color:#1a1b2e;-webkit-font-smoothing:antialiased}',
+      'h1,h2,h3,h4{margin:0 0 8px;line-height:1.4}',
+      'p{margin:0 0 10px}',
+      'img{max-width:100%;height:auto}',
+      'table{border-collapse:collapse;width:100%}',
+      'pre{background:#f4f5fb;padding:10px 12px;border-radius:6px;overflow:auto;font-size:12px}',
+      'code{font-family:ui-monospace,Menlo,Consolas,monospace}'
+    ].join('');
+
+    var PAPER_MM = {
+      a4: { w: 210, h: 297 },
+      a3: { w: 297, h: 420 },
+      letter: { w: 215.9, h: 279.4 }
+    };
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    function paperSize() {
+      var base = PAPER_MM[paperSel.value] || PAPER_MM.a4;
+      return orientSel.value === 'landscape'
+        ? { w: base.h, h: base.w }
+        : { w: base.w, h: base.h };
+    }
+
+    function buildDoc(html) {
+      var size = paperSize();
+      var margin = parseInt(marginSel.value, 10) || 0;
+      var contentW = Math.max(size.w - margin * 2, 20);
+      return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8" />' +
+        '<style>' + BASE_CSS +
+        'body{width:' + contentW + 'mm;padding:' + margin + 'mm;box-sizing:border-box;background:#fff}' +
+        '</style></head><body>' + html + '</body></html>';
+    }
+
+    var timer = null;
+    function schedulePreview() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        previewFrame.srcdoc = buildDoc(htmlInput.value);
+      }, 260);
+    }
+
+    function updateCount() {
+      charCount.textContent = htmlInput.value.length + ' 字符';
+    }
+
+    htmlInput.addEventListener('input', function () {
+      updateCount();
+      schedulePreview();
+    });
+    [paperSel, orientSel, marginSel].forEach(function (el) {
+      el.addEventListener('change', schedulePreview);
+    });
+
+    sampleBtn.addEventListener('click', function () {
+      htmlInput.value = SAMPLE;
+      updateCount();
+      clearError();
+      schedulePreview();
+    });
+
+    var fetching = false;
+    function runFetch() {
+      if (fetching) return;
+      var url = normalizeUrl(urlInput.value);
+      if (!url) {
+        setUrlStatus('请先输入网址', 'fail');
+        return;
+      }
+      var parsed = null;
+      try { parsed = new URL(url); } catch (e) { parsed = null; }
+      if (!parsed || !/^https?:$/.test(parsed.protocol)) {
+        setUrlStatus('网址格式不正确，请填写 http/https 网址', 'fail');
+        return;
+      }
+      urlInput.value = parsed.href;
+      fetching = true;
+      fetchBtn.disabled = true;
+      clearError();
+      setUrlStatus('正在获取…', '');
+      fetchHtmlFromUrl(parsed.href, function (msg) { setUrlStatus(msg, ''); }).then(function (res) {
+        var prepared = prepareFetchedHtml(res.text, parsed.href);
+        htmlInput.value = prepared.html;
+        updateCount();
+        schedulePreview();
+        var note = '已获取 ' + prepared.html.length + ' 字符（方式：' + res.method +
+          '；已移除 ' + prepared.removed.script + ' 个 script；相对路径已按目标网址补 base href）';
+        if (res.viaProxy) note += '　注意：本次经第三方代理获取，敏感页面请勿使用。';
+        setUrlStatus(note, 'ok');
+      }).catch(function (err) {
+        setUrlStatus('获取失败', 'fail');
+        showError(err && err.message ? err.message : '获取网页 HTML 失败，请重试。');
+      }).then(function () {
+        fetching = false;
+        fetchBtn.disabled = false;
+      });
+    }
+
+    fetchBtn.addEventListener('click', runFetch);
+    urlInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runFetch(); }
+    });
+    clearBtn.addEventListener('click', function () {
+      htmlInput.value = '';
+      updateCount();
+      clearError();
+      schedulePreview();
+    });
+
+    function delay(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    function normalizeUrl(raw) {
+      var v = String(raw || '').trim();
+      if (!v) return '';
+      if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+      return v;
+    }
+
+    // 抓取到的整页 HTML → 可编辑/可导出的 HTML 片段
+    // 1) 去掉 script / preload / refresh 等无关标签，避免预览与导出执行脚本
+    // 2) 注入 <base href> 让相对路径的样式与图片能解析到目标站点
+    // 3) 保留 head 里的 style 与 stylesheet 链接，尽量还原原始外观
+    function prepareFetchedHtml(rawHtml, baseUrl) {
+      var doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+      var removed = { script: 0, style: 0 };
+      var kill = doc.querySelectorAll('script, noscript, link[rel="preload"], link[rel="prefetch"], link[rel="modulepreload"], link[rel="dns-prefetch"], link[rel="preconnect"], meta[http-equiv="refresh"]');
+      Array.prototype.forEach.call(kill, function (el) {
+        if (el.tagName === 'SCRIPT') removed.script++;
+        el.parentNode.removeChild(el);
+      });
+
+      var headParts = [];
+      Array.prototype.forEach.call(doc.querySelectorAll('head style, head link[rel="stylesheet"]'), function (el) {
+        removed.style++;
+        headParts.push(el.outerHTML);
+      });
+
+      var body = doc.body || doc.createElement('body');
+      Array.prototype.forEach.call(body.querySelectorAll('*'), function (el) {
+        Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+          var name = attr.name.toLowerCase();
+          if (name.indexOf('on') === 0) el.removeAttribute(attr.name);
+          else if (/^(href|src|xlink:href|action|formaction)$/.test(name) && /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
+        });
+        if (/^(IFRAME|OBJECT|EMBED|SCRIPT)$/.test(el.tagName)) el.remove();
+      });
+
+      var html = '<base href="' + baseUrl.replace(/"/g, '&quot;') + '">\n';
+      if (headParts.length) html += headParts.join('\n') + '\n';
+      html += body.innerHTML.trim();
+      return { html: html, removed: removed };
+    }
+
+    function setUrlStatus(text, kind) {
+      urlStatus.textContent = text || '';
+      urlStatus.classList.remove('url-status-ok', 'url-status-fail');
+      if (kind === 'ok') urlStatus.classList.add('url-status-ok');
+      if (kind === 'fail') urlStatus.classList.add('url-status-fail');
+    }
+
+    // 三级抓取：直接请求 → 公共 CORS 代理（多代理依次重试）→ 明确失败（不伪造成功）
+    var CORS_PROXIES = [
+      { name: 'allorigins', url: function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); } },
+      { name: 'corsfix', url: function (u) { return 'https://proxy.corsfix.com/?' + u; } },
+      { name: 'codetabs', url: function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } }
+    ];
+
+    function fetchWithTimeout(url, opts, ms) {
+      var controller = ('AbortController' in window) ? new AbortController() : null;
+      var options = Object.assign({}, opts || {});
+      if (controller) options.signal = controller.signal;
+      var timer = setTimeout(function () { if (controller) controller.abort(); }, ms || 15000);
+      return fetch(url, options).then(function (res) {
+        clearTimeout(timer);
+        return res;
+      }, function (err) {
+        clearTimeout(timer);
+        throw err;
+      });
+    }
+
+    function looksLikeHtml(text) {
+      return /<\s*(!doctype|html|head|body|div|p|table|main|section|article|h1|h2|span|ul)\b/i.test(text);
+    }
+
+    function errText(err) {
+      if (!err) return '未知错误';
+      if (err.name === 'AbortError') return '请求超时';
+      return err.message || String(err);
+    }
+
+    function fetchHtmlFromUrl(url, onStage) {
+      var directErr = null;
+      onStage('正在直接请求目标网址…');
+      return fetchWithTimeout(url, { mode: 'cors', credentials: 'omit', redirect: 'follow', cache: 'no-store' }, 12000)
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (text) {
+          if (!text || !text.trim()) throw new Error('响应内容为空');
+          if (!looksLikeHtml(text)) throw new Error('响应内容不是 HTML 页面');
+          return { text: text, method: '直接请求', viaProxy: false };
+        })
+        .catch(function (err) {
+          directErr = err;
+          onStage('直接请求被浏览器跨域策略拦截（' + errText(err) + '），正在改用公共 CORS 代理重试…');
+          var idx = 0;
+          var proxyErrs = [];
+          function tryNextProxy() {
+            if (idx >= CORS_PROXIES.length) {
+              return Promise.reject(new Error(
+                '抓取失败：直接请求被浏览器跨域限制拦截（' + errText(directErr) + '），公共代理也未能取到内容（' +
+                proxyErrs.join('；') + '）。浏览器跨域限制无法直取，请在页面里手动复制源代码粘贴进来（目标网页右键 → 查看网页源代码，全选复制后粘贴到下方编辑区）。'
+              ));
+            }
+            var proxy = CORS_PROXIES[idx++];
+            onStage('正在通过 ' + proxy.name + ' 代理获取（第 ' + idx + '/' + CORS_PROXIES.length + ' 个代理）…');
+            return fetchWithTimeout(proxy.url(url), { cache: 'no-store' }, 12000)
+              .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+              })
+              .then(function (text) {
+                if (!text || !text.trim()) throw new Error('返回内容为空');
+                if (!looksLikeHtml(text)) throw new Error('返回内容不是有效 HTML');
+                return { text: text, method: '公共 CORS 代理（' + proxy.name + '）', viaProxy: true };
+              })
+              .catch(function (proxyErr) {
+                proxyErrs.push(proxy.name + '：' + errText(proxyErr));
+                return tryNextProxy();
+              });
+          }
+          return tryNextProxy();
+        });
+    }
+
+    // 导出前等待字体与图片就绪，避免半成品或空白
+    function waitForRenderReady(root) {
+      var waits = [];
+      if (document.fonts && document.fonts.ready) {
+        waits.push(document.fonts.ready.then(function () {}, function () {}));
+      }
+      Array.prototype.forEach.call(root.querySelectorAll('img'), function (img) {
+        waits.push(new Promise(function (resolve) {
+          var done = function () { resolve(); };
+          var settle = function () {
+            if (img.decode) img.decode().then(done, done);
+            else done();
+          };
+          if (img.complete) { settle(); return; }
+          img.addEventListener('load', settle, { once: true });
+          img.addEventListener('error', done, { once: true });
+        }));
+      });
+      if (!waits.length) return delay(60);
+      return Promise.race([Promise.all(waits).then(function () { return delay(60); }), delay(8000)]);
+    }
+
+    function loadHtml2Pdf() {
+      if (window.html2pdf) return Promise.resolve(window.html2pdf);
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = HTML2PDF_JS;
+        s.onload = function () {
+          if (window.html2pdf) resolve(window.html2pdf);
+          else reject(new Error('渲染库已加载但未初始化。'));
+        };
+        s.onerror = function () { reject(new Error('PDF 渲染库下载失败，请检查网络后重试。')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    var exporting = false;
+
+    exportBtn.addEventListener('click', function () {
+      if (exporting) return;
+      clearError();
+      var html = htmlInput.value.trim();
+      if (!html) { showError('HTML 内容为空，请先输入内容。'); return; }
+
+      exporting = true;
+      exportBtn.disabled = true;
+      var oldText = exportBtn.textContent;
+      exportBtn.textContent = '正在生成…';
+      exportHint.textContent = '正在下载渲染库并生成 PDF，长内容可能需要数秒，请勿关闭页面…';
+
+      loadHtml2Pdf().then(function () {
+        var size = paperSize();
+        var marginMm = parseInt(marginSel.value, 10) || 0;
+        var contentW = Math.max(size.w - marginMm * 2, 20);
+
+        // 外层：真实挂载到文档、但整体移出视口，保证字体、样式表与图片都能按真实布局加载
+        var holder = document.createElement('div');
+        holder.id = 'pdfStage';
+        holder.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1;background:#ffffff;pointer-events:none;';
+        holder.style.width = contentW + 'mm';
+
+        // 内层：交给 html2pdf 的元素必须是静态定位（不能带 position:fixed/absolute）
+        // 根因：html2pdf 的 toContainer 会克隆该元素，再靠克隆体参与容器布局来测量高度；
+        // 元素自身带 position:fixed 时克隆体脱离文档流 → 容器高度 0 → canvas 高度 0 → 生成的 PDF 空白
+        var stage = document.createElement('div');
+        stage.id = 'pdfContent';
+        stage.style.cssText = 'width:' + contentW + 'mm;background:#ffffff;box-sizing:border-box;';
+
+        var styleEl = document.createElement('style');
+        styleEl.textContent = BASE_CSS;
+        stage.appendChild(styleEl);
+        var content = document.createElement('div');
+        content.innerHTML = html;
+        stage.appendChild(content);
+        holder.appendChild(stage);
+        document.body.appendChild(holder);
+        void holder.offsetHeight;
+
+        var cleanupStage = function () {
+          if (holder.parentNode) holder.parentNode.removeChild(holder);
+        };
+
+        var stamp = new Date();
+        var fname = 'html-to-pdf-' + stamp.getFullYear() +
+          String(stamp.getMonth() + 1).padStart(2, '0') +
+          String(stamp.getDate()).padStart(2, '0') + '-' +
+          String(stamp.getHours()).padStart(2, '0') +
+          String(stamp.getMinutes()).padStart(2, '0') + '.pdf';
+
+        return waitForRenderReady(stage).then(function () {
+          return window.html2pdf().set({
+            margin: marginMm,
+            filename: fname,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: paperSel.value, orientation: orientSel.value },
+            pagebreak: { mode: ['css', 'legacy'] }
+          }).from(stage).save();
+        }).then(function () {
+          cleanupStage();
+        }).catch(function (err) {
+          cleanupStage();
+          throw err;
+        });
+      }).then(function () {
+        exportHint.textContent = '已生成 PDF，请查看浏览器下载。若文件被拦截，请允许本站点下载文件。';
+      }).catch(function (err) {
+        exportHint.textContent = '导出时会按所选纸张与页边距分页，长内容自动续页。';
+        showError(err && err.message ? err.message : 'PDF 导出失败，请重试。');
+      }).then(function () {
+        exporting = false;
+        exportBtn.disabled = false;
+        exportBtn.textContent = oldText;
+      });
+    });
+
+    htmlInput.value = SAMPLE;
+    updateCount();
+    previewFrame.srcdoc = buildDoc(SAMPLE);
+
+    if (location.protocol === 'file:') {
+      var tip = $('protocolTip');
+      if (tip) tip.classList.remove('hidden');
+    }
+    var tipClose = $('protocolTipClose');
+    if (tipClose) {
+      tipClose.addEventListener('click', function () {
+        var t = $('protocolTip');
+        if (t) t.classList.add('hidden');
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

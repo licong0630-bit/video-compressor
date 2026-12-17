@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 图片文字识别 OCR · 免费在线（浏览器本地处理，不上传）</title>
+  <meta name="description" content="免费在线 OCR 图片文字识别：支持 JPG/PNG/WebP/BMP，可选简体中文+英文、纯中文、纯英文，实时显示识别进度，结果可复制或下载 TXT，浏览器本地处理不上传。" />
+  <meta name="keywords" content="图片文字识别,OCR,图片转文字,截图提取文字,中文OCR,tesseract,在线工具,免费,本地处理,不上传" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261215a" />
+</head>
+<body data-tool="ocr-image-text">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/ocr-image-text.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="3.2" y="5.6" width="12.4" height="12.8" rx="2.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15.6 10.4l4.4-2.6v8.4l-4.4-2.6z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓-便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">图片文字识别 OCR</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>图片文字识别 OCR</h2>
+        <p class="intro-sub">把截图、照片、扫描件里的文字提取成可编辑文本。支持 JPG / PNG / WebP / BMP，可选中英混合、纯中文或纯英文识别，结果可复制或下载 TXT。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          图片在浏览器本地识别，不上传服务器
+        </p>
+      </section>
+
+      <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="点击选择图片，或拖拽图片到此处">
+        <input type="file" id="fileInput" class="file-input-hidden" accept=".jpg,.jpeg,.png,.webp,.bmp,image/jpeg,image/png,image/webp,image/bmp" multiple />
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+            <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4.5 15v2.5A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg></div>
+        <p class="dz-title">拖拽图片到此处，或 <span class="link" id="pickBtn">点击选择图片</span></p>
+        <p class="dz-hint" id="pickHint">支持 JPG / PNG / WEBP / BMP，可多选，单张建议不超过 20MB</p>
+      </div>
+
+      <section id="filePanel" class="panel hidden">
+        <div class="tool-file-head">
+          <span id="fileSummary" class="hint"></span>
+        </div>
+        <div id="fileList" class="tool-file-list"></div>
+
+        <div class="settings">
+          <div class="field">
+            <span class="field-label">识别语言</span>
+            <select id="langSelect" class="opt-select">
+              <option value="chi_sim+eng" selected>简体中文 + 英文</option>
+              <option value="chi_sim">仅简体中文</option>
+              <option value="eng">仅英文</option>
+            </select>
+            <p class="hint">简体中文语言包约 20MB，英文约 11MB。首次识别需要下载语言包，速度取决于网速，可能等待 30 秒以上；下载后会缓存在浏览器中，第二次开始会快很多。</p>
+          </div>
+        </div>
+
+        <p class="warn-box">
+          <b>首次使用提示：</b>点击“开始识别”后，页面会先从 CDN 下载 OCR 引擎（约 3MB）与所选语言包；进度条会显示当前阶段，请勿关闭页面。
+        </p>
+
+        <div class="actions">
+          <button id="startBtn" class="btn primary" type="button">开始识别</button>
+          <button id="clearBtn" class="btn ghost small" type="button">清空图片</button>
+        </div>
+      </section>
+
+      <section id="progressPanel" class="panel hidden" aria-live="polite">
+        <div class="progress-head">
+          <span id="stageText">准备中</span>
+          <span id="percentText" class="percent">0%</span>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <p id="progressDetail" class="hint">正在初始化…</p>
+        <p id="logLine" class="log-line"></p>
+      </section>
+
+      <section id="resultPanel" class="panel hidden">
+        <div class="result-head">
+          <span class="ok-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <h3 id="resultTitle">识别完成</h3>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+        <div id="resultList"></div>
+        <div class="result-actions">
+          <button id="copyAllBtn" class="btn ghost" type="button">复制全部文本</button>
+          <button id="againBtn" class="btn ghost" type="button">再识别一批</button>
+        </div>
+        <p class="hint center">识别结果仅在当前页面内存中，刷新页面后会清除，请及时复制或下载。</p>
+      </section>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>图片不会离开你的电脑。识别由浏览器内运行的 WebAssembly 完成，没有上传、没有服务器、没有账号。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>文字识别使用 tesseract.js（CDN 纯前端），语言包来自 tessdata；引擎与语言包首次使用后由浏览器缓存复用。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript 与 WebAssembly，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/analytics.js?v=20261215a" defer></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    var TESS_WORKER = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js';
+    var TESS_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1';
+    var TESS_LANG = 'https://tessdata.projectnaptha.com/4.0.0';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var dropZone = $('dropZone');
+    var fileInput = $('fileInput');
+    var filePanel = $('filePanel');
+    var fileList = $('fileList');
+    var fileSummary = $('fileSummary');
+    var startBtn = $('startBtn');
+    var clearBtn = $('clearBtn');
+    var progressPanel = $('progressPanel');
+    var stageText = $('stageText');
+    var percentText = $('percentText');
+    var progressFill = $('progressFill');
+    var progressDetail = $('progressDetail');
+    var logLine = $('logLine');
+    var resultPanel = $('resultPanel');
+    var resultList = $('resultList');
+    var resultTitle = $('resultTitle');
+    var resultCount = $('resultCount');
+    var copyAllBtn = $('copyAllBtn');
+    var againBtn = $('againBtn');
+    var errorBox = $('errorBox');
+    var langSelect = $('langSelect');
+
+    var files = [];
+    var results = [];
+    var worker = null;
+    var workerLang = '';
+    var running = false;
+    var currentProgress = 0;
+
+    function fmtSize(n) {
+      if (!n && n !== 0) return '—';
+      if (n < 1024) return n + ' B';
+      if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+      return (n / 1048576).toFixed(2) + ' MB';
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    function renderFiles() {
+      fileList.innerHTML = '';
+      files.forEach(function (f, i) {
+        var row = document.createElement('div');
+        row.className = 'file-line';
+        var name = document.createElement('span');
+        name.className = 'fl-name';
+        name.textContent = (i + 1) + '. ' + f.name;
+        var meta = document.createElement('span');
+        meta.className = 'fl-meta';
+        meta.textContent = fmtSize(f.size) + ' · ' + (f.type || '图片');
+        row.appendChild(name);
+        row.appendChild(meta);
+        fileList.appendChild(row);
+      });
+      fileSummary.textContent = '已选择 ' + files.length + ' 张图片，合计 ' + fmtSize(
+        files.reduce(function (s, f) { return s + f.size; }, 0)
+      );
+      if (files.length) filePanel.classList.remove('hidden');
+      else filePanel.classList.add('hidden');
+    }
+
+    function addFiles(list) {
+      clearError();
+      var allowed = /\.(jpe?g|png|webp|bmp)$/i;
+      var skipped = 0;
+      Array.prototype.slice.call(list).forEach(function (f) {
+        var okType = /^image\/(jpeg|png|webp|bmp)$/i.test(f.type || '') || allowed.test(f.name);
+        if (!okType) { skipped++; return; }
+        files.push(f);
+      });
+      renderFiles();
+      if (skipped) showError('已忽略 ' + skipped + ' 个非图片文件（仅支持 JPG / PNG / WEBP / BMP）。');
+    }
+
+    dropZone.addEventListener('click', function (e) {
+      if (e.target && e.target.tagName === 'INPUT') return;
+      fileInput.click();
+    });
+    dropZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files.length) addFiles(fileInput.files);
+      fileInput.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (t) {
+      dropZone.addEventListener(t, function (e) { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (t) {
+      dropZone.addEventListener(t, function (e) { e.preventDefault(); dropZone.classList.remove('drag-over'); });
+    });
+    dropZone.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+    });
+
+    clearBtn.addEventListener('click', function () {
+      files = [];
+      renderFiles();
+      resultPanel.classList.add('hidden');
+      progressPanel.classList.add('hidden');
+      clearError();
+    });
+
+    var STATUS_TEXT = {
+      'loading tesseract core': '加载识别内核',
+      'initializing tesseract': '初始化识别引擎',
+      'loading language traineddata': '下载语言包（首次较慢）',
+      'loading language traineddata (from cache)': '读取缓存的语言包',
+      'initializing api': '准备识别接口',
+      'recognizing text': '正在识别文字'
+    };
+
+    function setProgress(stage, pct, detail) {
+      currentProgress = Math.max(currentProgress, Math.min(100, pct));
+      stageText.textContent = stage;
+      percentText.textContent = Math.round(currentProgress) + '%';
+      progressFill.style.width = currentProgress + '%';
+      if (detail) progressDetail.textContent = detail;
+    }
+
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = TESS_JS;
+        s.onload = function () {
+          if (window.Tesseract) resolve(window.Tesseract);
+          else reject(new Error('OCR 引擎脚本已加载但未初始化。'));
+        };
+        s.onerror = function () { reject(new Error('OCR 引擎下载失败，请检查网络后重试。')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function getWorker(lang, onLog) {
+      if (worker && workerLang === lang) return Promise.resolve(worker);
+      var chain = Promise.resolve();
+      if (worker) {
+        chain = worker.terminate().catch(function () {}).then(function () { worker = null; workerLang = ''; });
+      }
+      return chain.then(function () {
+        return window.Tesseract.createWorker(lang, 1, {
+          workerPath: TESS_WORKER,
+          corePath: TESS_CORE,
+          langPath: TESS_LANG,
+          logger: onLog
+        });
+      }).then(function (w) {
+        worker = w;
+        workerLang = lang;
+        return w;
+      });
+    }
+
+    function downloadText(name, text) {
+      var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+
+    function renderResults() {
+      resultList.innerHTML = '';
+      results.forEach(function (r, i) {
+        var block = document.createElement('div');
+        block.className = 'result-block';
+
+        var head = document.createElement('div');
+        head.className = 'rb-head';
+        var name = document.createElement('span');
+        name.className = 'rb-name';
+        name.textContent = (i + 1) + '. ' + r.name;
+        var tools = document.createElement('span');
+        tools.className = 'row-inline';
+
+        var copyBtn = document.createElement('button');
+        copyBtn.className = 'btn ghost small';
+        copyBtn.type = 'button';
+        copyBtn.textContent = '复制';
+        copyBtn.addEventListener('click', function () {
+          var ta = block.querySelector('textarea');
+          if (!ta) return;
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).then(function () {
+              copyBtn.textContent = '已复制';
+              setTimeout(function () { copyBtn.textContent = '复制'; }, 1500);
+            }).catch(function () {
+              if (ok) { copyBtn.textContent = '已复制'; setTimeout(function () { copyBtn.textContent = '复制'; }, 1500); }
+            });
+          } else if (ok) {
+            copyBtn.textContent = '已复制';
+            setTimeout(function () { copyBtn.textContent = '复制'; }, 1500);
+          }
+        });
+
+        var dlBtn = document.createElement('button');
+        dlBtn.className = 'btn ghost small';
+        dlBtn.type = 'button';
+        dlBtn.textContent = '下载 TXT';
+        dlBtn.addEventListener('click', function () {
+          var base = r.name.replace(/\.[^.]+$/, '');
+          downloadText(base + '.txt', r.text);
+        });
+
+        tools.appendChild(copyBtn);
+        tools.appendChild(dlBtn);
+        head.appendChild(name);
+        head.appendChild(tools);
+
+        var ta = document.createElement('textarea');
+        ta.className = 'result-out';
+        ta.spellcheck = false;
+        ta.value = r.text || '（未识别到文字）';
+
+        block.appendChild(head);
+        block.appendChild(ta);
+        resultList.appendChild(block);
+      });
+
+      resultPanel.classList.remove('hidden');
+      var withText = results.filter(function (r) { return (r.text || '').trim(); }).length;
+      resultTitle.textContent = '识别完成';
+      resultCount.textContent = results.length + ' 张 / ' + withText + ' 张有文字';
+    }
+
+    copyAllBtn.addEventListener('click', function () {
+      var all = results.map(function (r) {
+        return '【' + r.name + '】\n' + (r.text || '');
+      }).join('\n\n');
+      if (!all) return;
+      var done = function () {
+        copyAllBtn.textContent = '已复制全部';
+        setTimeout(function () { copyAllBtn.textContent = '复制全部文本'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(all).then(done).catch(function () { downloadText('ocr-all.txt', all); });
+      } else {
+        downloadText('ocr-all.txt', all);
+      }
+    });
+
+    againBtn.addEventListener('click', function () {
+      files = [];
+      results = [];
+      renderFiles();
+      resultPanel.classList.add('hidden');
+      progressPanel.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    startBtn.addEventListener('click', function () {
+      if (running) return;
+      if (!files.length) { showError('请先选择至少一张图片。'); return; }
+      clearError();
+      running = true;
+      startBtn.disabled = true;
+      clearBtn.disabled = true;
+      resultPanel.classList.add('hidden');
+      progressPanel.classList.remove('hidden');
+      currentProgress = 0;
+      logLine.textContent = '';
+      setProgress('加载 OCR 引擎', 2, '正在下载 tesseract.js（约 3MB，仅首次）…');
+
+      var lang = langSelect.value;
+      var langLabel = langSelect.options[langSelect.selectedIndex].textContent;
+      var total = files.length;
+
+      loadTesseract().then(function () {
+        setProgress('加载 OCR 引擎', 8, '引擎就绪，语言：' + langLabel);
+        var idx = 0;
+        var failures = [];
+        results = [];
+
+        function next() {
+          if (idx >= total) {
+            running = false;
+            startBtn.disabled = false;
+            clearBtn.disabled = false;
+            progressPanel.classList.add('hidden');
+            if (results.length) renderResults();
+            if (failures.length) {
+              resultTitle.textContent = '部分图片识别失败';
+              showError('以下图片识别失败：' + failures.join('、'));
+            }
+            return;
+          }
+          var f = files[idx];
+          var basePct = (idx / total) * 92 + 8;
+
+          setProgress('正在处理第 ' + (idx + 1) + ' / ' + total + ' 张', basePct + 1, '文件：' + f.name);
+
+          getWorker(lang, function (m) {
+            var label = STATUS_TEXT[m.status] || m.status || '识别中';
+            var sub = typeof m.progress === 'number' ? m.progress : 0;
+            var overall = basePct + (sub * (92 / total));
+            if (m.status === 'recognizing text') {
+              setProgress('正在识别第 ' + (idx + 1) + ' / ' + total + ' 张', overall, '文件：' + f.name + ' · ' + label + ' ' + Math.round(sub * 100) + '%');
+            } else {
+              setProgress('正在处理第 ' + (idx + 1) + ' / ' + total + ' 张', Math.max(basePct, overall), '文件：' + f.name + ' · ' + label);
+            }
+            logLine.textContent = label + (sub ? ' ' + Math.round(sub * 100) + '%' : '');
+          }).then(function (w) {
+            return w.recognize(f).then(function (res) {
+              var text = (res && res.data && res.data.text) ? res.data.text : '';
+              results.push({ name: f.name, text: text });
+            });
+          }).catch(function (err) {
+            failures.push(f.name);
+            logLine.textContent = '识别失败：' + f.name + ' · ' + (err && err.message ? err.message : err);
+          }).then(function () {
+            idx++;
+            setProgress('进度', Math.min(100, (idx / total) * 100), '已完成 ' + idx + ' / ' + total + ' 张');
+            setTimeout(next, 60);
+          });
+        }
+
+        next();
+      }).catch(function (err) {
+        running = false;
+        startBtn.disabled = false;
+        clearBtn.disabled = false;
+        progressPanel.classList.add('hidden');
+        showError((err && err.message ? err.message : 'OCR 引擎加载失败') + ' 请确认网络可访问 jsdelivr。');
+      });
+    });
+
+    // protocol tip
+    if (location.protocol === 'file:') {
+      var tip = $('protocolTip');
+      if (tip) tip.classList.remove('hidden');
+    }
+    var tipClose = $('protocolTipClose');
+    if (tipClose) {
+      tipClose.addEventListener('click', function () {
+        var tip = $('protocolTip');
+        if (tip) tip.classList.add('hidden');
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

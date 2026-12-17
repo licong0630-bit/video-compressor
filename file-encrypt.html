@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 文件加密解密 · 免费在线（AES-GCM 256 本地加密，不上传）</title>
+  <meta name="description" content="免费在线文件加密解密：浏览器原生 Web Crypto 实现 AES-GCM 256 + PBKDF2-SHA256（310000 次迭代），任意文件加密后保留原扩展名（形如 文件名.png.enc）并可用密码还原为原文件名，纯本地处理，密码不上传。" />
+  <meta name="keywords" content="文件加密,文件解密,AES-GCM,AES256,PBKDF2,加密文件,在线加密,免费,本地处理,不上传" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261215a" />
+</head>
+<body data-tool="file-encrypt">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/file-encrypt.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="3.2" y="5.6" width="12.4" height="12.8" rx="2.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15.6 10.4l4.4-2.6v8.4l-4.4-2.6z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓-便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">文件加密解密</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>文件加密解密</h2>
+        <p class="intro-sub">用浏览器原生 Web Crypto 给任意文件加密：AES-GCM 256 位密钥，密钥由 PBKDF2-SHA256（310000 次迭代）从你的密码派生。<b>加密后文件名保留原扩展名</b>，形如 <code>原文件名.png.enc</code>；解密后用同一密码自动还原为 <code>原文件名.png</code> 与原内容。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          文件与密码只在浏览器内存中处理，不上传、不落盘
+        </p>
+      </section>
+
+      <div class="settings" style="margin-top:0;padding-top:0;border-top:0">
+        <div class="field">
+          <span class="field-label">操作模式</span>
+          <div class="segmented" id="modeSeg" role="group" aria-label="操作模式">
+            <button class="seg-btn active" type="button" data-mode="encrypt" aria-pressed="true">加密文件</button>
+            <button class="seg-btn" type="button" data-mode="decrypt" aria-pressed="false">解密文件</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="点击选择文件，或拖拽文件到此处">
+        <input type="file" id="fileInput" class="file-input-hidden" />
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg></div>
+        <p class="dz-title">拖拽文件到此处，或 <span class="link" id="pickBtn">点击选择文件</span></p>
+        <p class="dz-hint" id="pickHint">任意类型文件均可；加密后文件名保留原扩展名，形如 原文件名.png.enc；解密需选择同一次加密生成的 .enc 文件</p>
+      </div>
+
+      <section id="filePanel" class="panel hidden">
+        <div class="file-line">
+          <span class="fl-name" id="fileName">—</span>
+          <span class="fl-meta" id="fileMeta">—</span>
+        </div>
+
+        <div class="settings">
+          <div class="field">
+            <span class="field-label">密码（必填）</span>
+            <div class="row-inline">
+              <input type="password" id="pwdInput" class="opt-text" style="flex:1 1 240px" placeholder="输入用于加密/解密的密码" autocomplete="new-password" />
+              <button id="togglePwd" class="btn ghost small" type="button">显示</button>
+            </div>
+            <div class="meter"><div id="meterFill" class="meter-fill"></div></div>
+            <p class="hint" id="pwdHint">密码强度：—（建议 12 位以上，混合大小写、数字与符号）</p>
+          </div>
+        </div>
+
+        <p class="warn-box">
+          <b>密码丢失无法恢复：</b>本工具不保存密码，也没有任何找回或后门机制。忘记密码时，已加密的 .enc 文件将永久无法解密，请务必自行妥善保管密码。
+        </p>
+
+        <div class="actions">
+          <button id="runBtn" class="btn primary" type="button">开始加密</button>
+          <button id="resetBtn" class="btn ghost small" type="button">重新选择</button>
+        </div>
+      </section>
+
+      <section id="progressPanel" class="panel hidden" aria-live="polite">
+        <div class="progress-head">
+          <span id="stageText">准备中</span>
+          <span id="percentText" class="percent">0%</span>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <p id="progressDetail" class="hint">正在初始化…</p>
+      </section>
+
+      <section id="resultPanel" class="panel hidden">
+        <div class="result-head">
+          <span class="ok-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <h3 id="resultTitle">处理完成</h3>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+        <div class="file-line" style="margin-top:12px">
+          <span class="fl-name" id="outName">—</span>
+          <span class="fl-meta" id="outMeta">—</span>
+        </div>
+        <div class="result-actions">
+          <a id="downloadBtn" class="btn primary" href="#" download>下载文件</a>
+          <button id="againBtn" class="btn ghost" type="button">再处理一个</button>
+        </div>
+        <p class="hint center" id="outHint">加密后文件名保留原扩展名，形如 原文件名.png.enc；解密后自动还原为 原文件名.png。文件在浏览器内存中生成，关闭页面即清除，请及时保存。</p>
+        <p class="hint center" id="openHint">加密文件内容已被加密，不能双击直接打开，这是正常现象；需要还原时请在本页切到「解密」并输入同一密码。</p>
+      </section>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+
+      <div class="tc-note" style="margin-top:22px;padding:14px 16px;background:#fbfbff;border:1px solid var(--line);border-radius:14px">
+        <p style="margin:0 0 6px;font-size:13px;color:var(--muted)">
+          文件格式：<b>AMENC1</b> 魔数(6) + 版本(1) + 原文件名长度(4, 大端) + 原文件名(UTF-8) + 盐(16) + IV(12) + AES-GCM 密文（含 16 字节认证标签）。
+        </p>
+        <p style="margin:0;font-size:13px;color:var(--muted)">
+          安全性说明：GCM 认证可检测篡改；密码错误或文件被改动时会解密失败并给出提示。本实现参考 hat.sh 的本地加密思路，但完全由本页代码实现，不依赖第三方加密库。
+        </p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>文件内容与密码都不会离开你的电脑。加密、解密全部由浏览器 Web Crypto API 在本地完成，没有上传、没有服务器、没有账号。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>AES-GCM 256 + PBKDF2-SHA256（310000 次迭代，16 字节随机盐，12 字节随机 IV），使用浏览器内置 crypto.subtle，不引入任何第三方密码学库。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript 与 Web Crypto，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/analytics.js?v=20261215a" defer></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var MAGIC = 'AMENC1';
+    var VERSION = 1;
+    var SALT_LEN = 16;
+    var IV_LEN = 12;
+    var ITERATIONS = 310000;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var modeSeg = $('modeSeg');
+    var dropZone = $('dropZone');
+    var fileInput = $('fileInput');
+    var filePanel = $('filePanel');
+    var fileName = $('fileName');
+    var fileMeta = $('fileMeta');
+    var pwdInput = $('pwdInput');
+    var togglePwd = $('togglePwd');
+    var meterFill = $('meterFill');
+    var pwdHint = $('pwdHint');
+    var runBtn = $('runBtn');
+    var resetBtn = $('resetBtn');
+    var progressPanel = $('progressPanel');
+    var stageText = $('stageText');
+    var percentText = $('percentText');
+    var progressFill = $('progressFill');
+    var progressDetail = $('progressDetail');
+    var resultPanel = $('resultPanel');
+    var resultTitle = $('resultTitle');
+    var resultCount = $('resultCount');
+    var outName = $('outName');
+    var outMeta = $('outMeta');
+    var downloadBtn = $('downloadBtn');
+    var againBtn = $('againBtn');
+    var errorBox = $('errorBox');
+
+    var mode = 'encrypt';
+    var currentFile = null;
+    var busy = false;
+    var outUrl = null;
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    function fmtSize(n) {
+      if (n == null) return '—';
+      if (n < 1024) return n + ' B';
+      if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+      if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+      return (n / 1073741824).toFixed(2) + ' GB';
+    }
+
+    function setMode(next) {
+      mode = next;
+      Array.prototype.forEach.call(modeSeg.querySelectorAll('.seg-btn'), function (b) {
+        var on = b.getAttribute('data-mode') === next;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      runBtn.textContent = next === 'encrypt' ? '开始加密' : '开始解密';
+      $('pickHint').textContent = next === 'encrypt'
+        ? '任意类型文件均可；加密后文件名保留原扩展名，形如 原文件名.png.enc'
+        : '请选择由本工具生成的 .enc 文件（含旧格式），解密后自动还原为 原文件名.png';
+      fileInput.setAttribute('accept', next === 'encrypt' ? '' : '.enc,application/octet-stream');
+      pwdHint.textContent = next === 'encrypt'
+        ? '密码强度：—（建议 12 位以上，混合大小写、数字与符号）'
+        : '请输入加密时使用的同一密码；密码错误会解密失败。';
+      meterFill.style.width = '0%';
+      clearError();
+    }
+
+    modeSeg.addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      setMode(btn.getAttribute('data-mode'));
+    });
+
+    function setFile(f) {
+      clearError();
+      if (!f) return;
+      if (mode === 'decrypt' && !/\.enc$/i.test(f.name)) {
+        showError('解密模式需要选择 .enc 文件（当前：' + f.name + '）。');
+        return;
+      }
+      currentFile = f;
+      fileName.textContent = f.name;
+      fileMeta.textContent = fmtSize(f.size) + ' · ' + (f.type || '未知类型');
+      filePanel.classList.remove('hidden');
+      resultPanel.classList.add('hidden');
+      progressPanel.classList.add('hidden');
+    }
+
+    dropZone.addEventListener('click', function (e) {
+      if (e.target && e.target.tagName === 'INPUT') return;
+      fileInput.click();
+    });
+    dropZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) setFile(fileInput.files[0]);
+      fileInput.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (t) {
+      dropZone.addEventListener(t, function (e) { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (t) {
+      dropZone.addEventListener(t, function (e) { e.preventDefault(); dropZone.classList.remove('drag-over'); });
+    });
+    dropZone.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+    });
+
+    togglePwd.addEventListener('click', function () {
+      var showing = pwdInput.type === 'text';
+      pwdInput.type = showing ? 'password' : 'text';
+      togglePwd.textContent = showing ? '显示' : '隐藏';
+    });
+
+    function scorePassword(pwd) {
+      if (!pwd) return 0;
+      var score = 0;
+      if (pwd.length >= 8) score++;
+      if (pwd.length >= 12) score++;
+      if (pwd.length >= 16) score++;
+      if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++;
+      if (/\d/.test(pwd)) score++;
+      if (/[^\w\s]/.test(pwd)) score++;
+      return Math.min(score, 6);
+    }
+
+    pwdInput.addEventListener('input', function () {
+      if (mode !== 'encrypt') return;
+      var s = scorePassword(pwdInput.value);
+      var map = {
+        0: ['—', '#eceef7'],
+        1: ['很弱', '#dc3d43'],
+        2: ['弱', '#dc3d43'],
+        3: ['中等', '#c47b16'],
+        4: ['较强', '#0f9d76'],
+        5: ['强', '#0f9d76'],
+        6: ['很强', '#0f9d76']
+      };
+      var item = map[s] || map[0];
+      meterFill.style.width = (pwdInput.value ? Math.max(12, (s / 6) * 100) : 0) + '%';
+      meterFill.style.background = item[1];
+      pwdHint.textContent = '密码强度：' + item[0] + (pwdInput.value.length ? '（' + pwdInput.value.length + ' 位）' : '') + '，建议 12 位以上并混合大小写、数字与符号。';
+    });
+
+    function setProgress(stage, pct, detail) {
+      progressPanel.classList.remove('hidden');
+      stageText.textContent = stage;
+      percentText.textContent = Math.round(pct) + '%';
+      progressFill.style.width = Math.min(100, pct) + '%';
+      if (detail) progressDetail.textContent = detail;
+    }
+
+    async function deriveKey(password, salt) {
+      var enc = new TextEncoder();
+      var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function readAsArrayBuffer(file) {
+      return new Promise(function (resolve, reject) {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(new Uint8Array(fr.result)); };
+        fr.onerror = function () { reject(new Error('读取文件失败')); };
+        fr.readAsArrayBuffer(file);
+      });
+    }
+
+    function concatBytes(chunks) {
+      var total = chunks.reduce(function (s, c) { return s + c.length; }, 0);
+      var out = new Uint8Array(total);
+      var off = 0;
+      chunks.forEach(function (c) { out.set(c, off); off += c.length; });
+      return out;
+    }
+
+    async function encryptFile(file, password) {
+      setProgress('读取文件', 10, '正在读取 ' + file.name + ' …');
+      var data = await readAsArrayBuffer(file);
+
+      setProgress('派生密钥', 35, 'PBKDF2-SHA256 · ' + ITERATIONS + ' 次迭代（约 1–3 秒）…');
+      var salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
+      var iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
+      var key = await deriveKey(password, salt);
+
+      setProgress('加密中', 70, 'AES-GCM 256 位加密 ' + fmtSize(data.length) + ' 数据…');
+      var cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, data));
+
+      setProgress('写入文件', 92, '正在封装文件名、盐与 IV…');
+      var magic = new TextEncoder().encode(MAGIC);
+      var nameBytes = new TextEncoder().encode(file.name);
+      var lenBuf = new Uint8Array(4);
+      new DataView(lenBuf.buffer).setUint32(0, nameBytes.length, false);
+      var header = concatBytes([
+        magic,
+        new Uint8Array([VERSION]),
+        lenBuf,
+        nameBytes,
+        salt,
+        iv
+      ]);
+      var out = concatBytes([header, cipher]);
+
+      setProgress('完成', 100, '已生成加密文件');
+      return {
+        blob: new Blob([out], { type: 'application/octet-stream' }),
+        // 保留原始完整文件名（含扩展名），仅在末尾追加 .enc：ChatGPT 图像.png → ChatGPT 图像.png.enc
+        name: file.name + '.enc'
+      };
+    }
+
+    async function decryptFile(file, password) {
+      setProgress('读取文件', 12, '正在读取 ' + file.name + ' …');
+      var buf = await readAsArrayBuffer(file);
+
+      var magic = new TextDecoder().decode(buf.slice(0, 6));
+      if (magic !== MAGIC) {
+        throw new Error('这不是本工具生成的 .enc 文件（文件头校验失败）。');
+      }
+      var version = buf[6];
+      if (version !== VERSION) {
+        throw new Error('不支持的文件版本：' + version);
+      }
+      var view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      var nameLen = view.getUint32(7, false);
+      var p = 11;
+      if (p + nameLen + SALT_LEN + IV_LEN > buf.length) {
+        throw new Error('.enc 文件结构不完整，可能已损坏。');
+      }
+      var nameBytes = buf.slice(p, p + nameLen);
+      p += nameLen;
+      var salt = buf.slice(p, p + SALT_LEN);
+      p += SALT_LEN;
+      var iv = buf.slice(p, p + IV_LEN);
+      p += IV_LEN;
+      var cipher = buf.slice(p);
+
+      // 还原文件名优先级：① 文件头内嵌的原始完整文件名（新密文含原扩展名，旧密文同样内嵌原名）；② 输入文件名去掉末尾 .enc（极端兜底）
+      var headerName = nameLen > 0 ? new TextDecoder().decode(nameBytes) : '';
+      var fallbackName = file.name.replace(/\.enc$/i, '');
+      var originalName = headerName || fallbackName || 'decrypted-file';
+
+      setProgress('派生密钥', 40, 'PBKDF2-SHA256 · ' + ITERATIONS + ' 次迭代（约 1–3 秒）…');
+      var key = await deriveKey(password, salt);
+
+      setProgress('解密中', 75, '校验认证标签并解密数据…');
+      var plain;
+      try {
+        plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, cipher));
+      } catch (e) {
+        throw new Error('密码错误或文件已损坏，解密失败。');
+      }
+
+      setProgress('完成', 100, '已还原原始文件');
+      return {
+        blob: new Blob([plain], { type: 'application/octet-stream' }),
+        name: originalName
+      };
+    }
+
+    runBtn.addEventListener('click', async function () {
+      if (busy) return;
+      clearError();
+      if (!currentFile) { showError('请先选择一个文件。'); return; }
+      var pwd = pwdInput.value;
+      if (!pwd) { showError('密码为必填项，请输入密码。'); pwdInput.focus(); return; }
+      if (mode === 'encrypt' && pwd.length < 8) {
+        showError('密码太短：至少 8 位，建议 12 位以上。');
+        return;
+      }
+      if (!window.crypto || !crypto.subtle) {
+        showError('当前浏览器或页面协议不支持 Web Crypto。请通过 http(s) 或 localhost 打开本页面。');
+        return;
+      }
+
+      busy = true;
+      runBtn.disabled = true;
+      resetBtn.disabled = true;
+      resultPanel.classList.add('hidden');
+
+      try {
+        var out = mode === 'encrypt'
+          ? await encryptFile(currentFile, pwd)
+          : await decryptFile(currentFile, pwd);
+
+        if (outUrl) { URL.revokeObjectURL(outUrl); outUrl = null; }
+        outUrl = URL.createObjectURL(out.blob);
+        downloadBtn.href = outUrl;
+        downloadBtn.download = out.name;
+        outName.textContent = out.name;
+        outMeta.textContent = fmtSize(out.blob.size);
+        if (mode === 'encrypt') {
+          $('outHint').textContent = '加密后文件名保留原扩展名：' + currentFile.name + ' → ' + out.name + '；解密后自动还原为 ' + currentFile.name + '。文件在浏览器内存中生成，关闭页面即清除，请及时保存。';
+        } else {
+          $('outHint').textContent = '已按文件内记录的原始文件名还原：' + currentFile.name + ' → ' + out.name + '。文件在浏览器内存中生成，关闭页面即清除，请及时保存。';
+        }
+        $('openHint').classList.toggle('hidden', mode !== 'encrypt');
+        resultTitle.textContent = mode === 'encrypt' ? '加密完成' : '解密完成';
+        resultCount.textContent = mode === 'encrypt' ? 'AES-GCM 256' : '已还原原文件';
+        progressPanel.classList.add('hidden');
+        resultPanel.classList.remove('hidden');
+      } catch (err) {
+        progressPanel.classList.add('hidden');
+        showError(err && err.message ? err.message : '处理失败');
+      } finally {
+        busy = false;
+        runBtn.disabled = false;
+        resetBtn.disabled = false;
+      }
+    });
+
+    resetBtn.addEventListener('click', function () {
+      currentFile = null;
+      filePanel.classList.add('hidden');
+      resultPanel.classList.add('hidden');
+      progressPanel.classList.add('hidden');
+      pwdInput.value = '';
+      meterFill.style.width = '0%';
+      clearError();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    againBtn.addEventListener('click', function () {
+      currentFile = null;
+      filePanel.classList.add('hidden');
+      resultPanel.classList.add('hidden');
+      progressPanel.classList.add('hidden');
+      pwdInput.value = '';
+      meterFill.style.width = '0%';
+      clearError();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    setMode('encrypt');
+
+    if (location.protocol === 'file:') {
+      var tip = $('protocolTip');
+      if (tip) tip.classList.remove('hidden');
+    }
+    var tipClose = $('protocolTipClose');
+    if (tipClose) {
+      tipClose.addEventListener('click', function () {
+        var t = $('protocolTip');
+        if (t) t.classList.add('hidden');
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 图片加水印 · 免费在线（浏览器本地处理，不上传）</title>
+  <meta name="description" content="免费在线图片加水印：支持文字水印与图片（Logo）水印，可调字号、颜色、透明度、旋转角度、九宫格位置或全图平铺，实时预览，导出 PNG / JPG，浏览器本地处理不上传。" />
+  <meta name="keywords" content="图片加水印,文字水印,logo水印,批量水印,九宫格水印,平铺水印,在线加水印,免费,本地处理,不上传" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261215a" />
+</head>
+<body data-tool="image-watermark">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/image-watermark.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="3.2" y="5.6" width="12.4" height="12.8" rx="2.6" stroke="currentColor" stroke-width="1.7" />
+            <path d="M15.6 10.4l4.4-2.6v8.4l-4.4-2.6z" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓-便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">图片加水印</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>图片加水印</h2>
+        <p class="intro-sub">给图片加文字水印或 Logo 水印，字号、颜色、透明度、旋转角度、位置全部可调，支持九宫格精确摆放与全图平铺，所见即所得预览，导出 PNG 或 JPG。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          图片在浏览器本地用 canvas 绘制，不上传服务器
+        </p>
+      </section>
+
+      <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="点击选择图片，或拖拽图片到此处">
+        <input type="file" id="fileInput" class="file-input-hidden" accept=".jpg,.jpeg,.png,.webp,.bmp,image/jpeg,image/png,image/webp,image/bmp" />
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+            <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4.5 15v2.5A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg></div>
+        <p class="dz-title">拖拽图片到此处，或 <span class="link" id="pickBtn">点击选择图片</span></p>
+        <p class="dz-hint">支持 JPG / PNG / WEBP / BMP，单张图片，按原始分辨率导出</p>
+      </div>
+
+      <section id="editorPanel" class="panel hidden">
+        <p class="hint" id="imgMeta"></p>
+
+        <div class="tool-split" style="margin-top:14px">
+          <!-- 左侧：参数 -->
+          <div>
+            <div class="field">
+              <span class="field-label">水印类型</span>
+              <div class="segmented" id="typeSeg" role="group" aria-label="水印类型">
+                <button class="seg-btn active" type="button" data-type="text" aria-pressed="true">文字水印</button>
+                <button class="seg-btn" type="button" data-type="image" aria-pressed="false">图片水印</button>
+              </div>
+            </div>
+
+            <!-- 文字水印参数 -->
+            <div id="textOpts" class="mode-body">
+              <div class="field">
+                <label class="field-label" for="wmText">水印文字</label>
+                <input type="text" id="wmText" class="opt-text" value="© 阿氓工具箱" maxlength="80" />
+              </div>
+              <div class="field">
+                <span class="field-label">字号：<span id="fontSizeVal" class="mono">48</span> px</span>
+                <input type="range" id="fontSize" class="range-input" min="8" max="260" step="1" value="48" />
+              </div>
+              <div class="field">
+                <span class="field-label">颜色</span>
+                <div class="row-inline">
+                  <input type="color" id="fontColor" class="opt-color" value="#ffffff" />
+                  <span class="subtle" id="colorText">#ffffff</span>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">旋转角度：<span id="rotateVal" class="mono">-30</span>°</span>
+                <input type="range" id="rotate" class="range-input" min="-90" max="90" step="1" value="-30" />
+              </div>
+            </div>
+
+            <!-- 图片水印参数 -->
+            <div id="imageOpts" class="mode-body hidden">
+              <div class="field">
+                <span class="field-label">水印图片（建议透明 PNG）</span>
+                <div class="row-inline">
+                  <button id="logoBtn" class="btn ghost small" type="button">选择 Logo</button>
+                  <span class="subtle" id="logoName">未选择</span>
+                </div>
+                <input type="file" id="logoInput" class="file-input-hidden" accept="image/*" />
+              </div>
+              <div class="field">
+                <span class="field-label">缩放：图片宽度的 <span id="logoScaleVal" class="mono">18</span>%</span>
+                <input type="range" id="logoScale" class="range-input" min="3" max="60" step="1" value="18" />
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">透明度：<span id="opacityVal" class="mono">55</span>%</span>
+              <input type="range" id="opacity" class="range-input" min="5" max="100" step="1" value="55" />
+            </div>
+
+            <div class="field">
+              <span class="field-label">位置（九宫格）</span>
+              <div class="pos-grid" id="posGrid" role="group" aria-label="水印位置">
+                <button class="pos-cell active" type="button" data-pos="0">左上</button>
+                <button class="pos-cell" type="button" data-pos="1">上</button>
+                <button class="pos-cell" type="button" data-pos="2">右上</button>
+                <button class="pos-cell" type="button" data-pos="3">左</button>
+                <button class="pos-cell" type="button" data-pos="4">中心</button>
+                <button class="pos-cell" type="button" data-pos="5">右</button>
+                <button class="pos-cell" type="button" data-pos="6">左下</button>
+                <button class="pos-cell" type="button" data-pos="7">下</button>
+                <button class="pos-cell" type="button" data-pos="8">右下</button>
+              </div>
+              <p class="hint" id="posHint"></p>
+            </div>
+          </div>
+
+          <!-- 右侧：预览与导出 -->
+          <div>
+            <div class="field" style="margin-bottom:10px">
+              <span class="field-label">实时预览</span>
+              <canvas id="previewCanvas" class="wm-canvas" width="720" height="420"></canvas>
+            </div>
+            <div class="field">
+              <span class="field-label">JPG 导出质量：<span id="qualityVal" class="mono">92</span>%</span>
+              <input type="range" id="quality" class="range-input" min="50" max="100" step="1" value="92" />
+            </div>
+            <div class="actions" style="margin-top:14px;text-align:left">
+              <button id="exportPng" class="btn primary" type="button">导出 PNG</button>
+              <button id="exportJpg" class="btn ghost" type="button">导出 JPG</button>
+            </div>
+            <p class="hint">导出按原图分辨率绘制，预览为等比缩放显示。水印由本页 canvas 手写绘制，无第三方水印库依赖，画质无损（PNG）或按所选质量压缩（JPG）。</p>
+          </div>
+        </div>
+      </section>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>原图与水印 Logo 只在浏览器内存中处理，不会上传到任何服务器，也没有账号与记录留存。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>基于浏览器 Canvas 2D 手写绘制水印并导出（参考 watermark-js-plus 的参数语义，但不依赖该库运行），按原图分辨率合成以保证成品清晰度。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript 与 Canvas，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/analytics.js?v=20261215a" defer></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var dropZone = $('dropZone');
+    var fileInput = $('fileInput');
+    var editorPanel = $('editorPanel');
+    var imgMeta = $('imgMeta');
+    var previewCanvas = $('previewCanvas');
+    var errorBox = $('errorBox');
+    var typeSeg = $('typeSeg');
+    var textOpts = $('textOpts');
+    var imageOpts = $('imageOpts');
+    var wmText = $('wmText');
+    var fontSize = $('fontSize');
+    var fontSizeVal = $('fontSizeVal');
+    var fontColor = $('fontColor');
+    var colorText = $('colorText');
+    var rotate = $('rotate');
+    var rotateVal = $('rotateVal');
+    var logoBtn = $('logoBtn');
+    var logoInput = $('logoInput');
+    var logoName = $('logoName');
+    var logoScale = $('logoScale');
+    var logoScaleVal = $('logoScaleVal');
+    var opacity = $('opacity');
+    var opacityVal = $('opacityVal');
+    var posGrid = $('posGrid');
+    var posHint = $('posHint');
+    var quality = $('quality');
+    var qualityVal = $('qualityVal');
+    var exportPng = $('exportPng');
+    var exportJpg = $('exportJpg');
+
+    var img = null;
+    var imgName = '';
+    var logo = null;
+    var mode = 'text';
+    var pos = 0;
+    var tile = false;
+    var fullCanvas = null;
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.add('hidden');
+    }
+
+    // 位置提示：文字水印额外提供“全图平铺”
+    function renderPosHint() {
+      posHint.innerHTML = '';
+      if (mode === 'text') {
+        var wrap = document.createElement('div');
+        wrap.className = 'row-inline';
+        wrap.style.marginTop = '10px';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn ghost small' + (tile ? '' : '');
+        btn.textContent = tile ? '关闭全图平铺' : '全图平铺';
+        btn.addEventListener('click', function () {
+          tile = !tile;
+          Array.prototype.forEach.call(posGrid.querySelectorAll('.pos-cell'), function (c) {
+            c.disabled = tile;
+            c.style.opacity = tile ? '0.45' : '';
+          });
+          renderPosHint();
+          scheduleRender();
+        });
+        wrap.appendChild(btn);
+        var txt = document.createElement('span');
+        txt.className = 'subtle';
+        txt.textContent = tile ? '当前：全图平铺（按文字大小等距铺满整张图，位置按钮已停用）' : '当前：单个水印，位置对应九宫格';
+        wrap.appendChild(txt);
+        posHint.appendChild(wrap);
+      } else {
+        posHint.textContent = '图片水印按九宫格定位，缩放以图片宽度为基准。';
+      }
+    }
+
+    typeSeg.addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      mode = btn.getAttribute('data-type');
+      Array.prototype.forEach.call(typeSeg.querySelectorAll('.seg-btn'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      textOpts.classList.toggle('hidden', mode !== 'text');
+      imageOpts.classList.toggle('hidden', mode !== 'image');
+      renderPosHint();
+      scheduleRender();
+    });
+
+    posGrid.addEventListener('click', function (e) {
+      var cell = e.target.closest('.pos-cell');
+      if (!cell || cell.disabled) return;
+      pos = parseInt(cell.getAttribute('data-pos'), 10) || 0;
+      Array.prototype.forEach.call(posGrid.querySelectorAll('.pos-cell'), function (c) {
+        c.classList.toggle('active', c === cell);
+      });
+      scheduleRender();
+    });
+
+    function loadImageFile(f, cb) {
+      var url = URL.createObjectURL(f);
+      var im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        cb(im);
+      };
+      im.onerror = function () {
+        URL.revokeObjectURL(url);
+        showError('图片读取失败，请换一张试试。');
+      };
+      im.src = url;
+    }
+
+    dropZone.addEventListener('click', function (e) {
+      if (e.target && e.target.tagName === 'INPUT') return;
+      fileInput.click();
+    });
+    dropZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) {
+        var f = fileInput.files[0];
+        clearError();
+        loadImageFile(f, function (im) {
+          img = im;
+          imgName = f.name.replace(/\.[^.]+$/, '');
+          imgMeta.textContent = '已载入：' + f.name + ' · ' + im.naturalWidth + ' × ' + im.naturalHeight + ' px';
+          editorPanel.classList.remove('hidden');
+          renderPosHint();
+          scheduleRender();
+        });
+      }
+      fileInput.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (t) {
+      dropZone.addEventListener(t, function (e) { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (t) {
+      dropZone.addEventListener(t, function (e) { e.preventDefault(); dropZone.classList.remove('drag-over'); });
+    });
+    dropZone.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        var f = e.dataTransfer.files[0];
+        clearError();
+        loadImageFile(f, function (im) {
+          img = im;
+          imgName = f.name.replace(/\.[^.]+$/, '');
+          imgMeta.textContent = '已载入：' + f.name + ' · ' + im.naturalWidth + ' × ' + im.naturalHeight + ' px';
+          editorPanel.classList.remove('hidden');
+          renderPosHint();
+          scheduleRender();
+        });
+      }
+    });
+
+    logoBtn.addEventListener('click', function () { logoInput.click(); });
+    logoInput.addEventListener('change', function () {
+      if (logoInput.files && logoInput.files[0]) {
+        var f = logoInput.files[0];
+        loadImageFile(f, function (im) {
+          logo = im;
+          logoName.textContent = f.name + ' · ' + im.naturalWidth + '×' + im.naturalHeight;
+          typeSeg.querySelector('[data-type="image"]').click();
+          scheduleRender();
+        });
+      }
+      logoInput.value = '';
+    });
+
+    [wmText, fontSize, fontColor, rotate, logoScale, opacity].forEach(function (el) {
+      el.addEventListener('input', function () {
+        fontSizeVal.textContent = fontSize.value;
+        rotateVal.textContent = rotate.value;
+        logoScaleVal.textContent = logoScale.value;
+        opacityVal.textContent = opacity.value;
+        colorText.textContent = fontColor.value;
+        scheduleRender();
+      });
+    });
+    quality.addEventListener('input', function () {
+      qualityVal.textContent = quality.value;
+    });
+    rotate.addEventListener('input', function () {
+      rotateVal.textContent = rotate.value;
+    });
+
+    function drawTextWatermark(ctx, w, h) {
+      var text = (wmText.value || '').trim();
+      if (!text) return;
+      var size = parseInt(fontSize.value, 10) || 48;
+      var rad = (parseInt(rotate.value, 10) || 0) * Math.PI / 180;
+      ctx.save();
+      ctx.globalAlpha = (parseInt(opacity.value, 10) || 55) / 100;
+      ctx.fillStyle = fontColor.value || '#ffffff';
+      ctx.font = '600 ' + size + 'px -apple-system, "PingFang SC", "Microsoft YaHei", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (tile) {
+        var tw = ctx.measureText(text).width;
+        var stepX = Math.max(tw + size * 1.6, size * 3);
+        var stepY = Math.max(size * 3.2, 60);
+        var diag = Math.sqrt(w * w + h * h);
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(rad);
+        for (var y = -diag / 2; y <= diag / 2; y += stepY) {
+          for (var x = -diag / 2; x <= diag / 2; x += stepX) {
+            ctx.fillText(text, x, y);
+          }
+        }
+      } else {
+        var metrics = ctx.measureText(text);
+        var tw2 = metrics.width;
+        var th2 = size;
+        var pad = Math.round(Math.min(w, h) * 0.045);
+        var col = pos % 3;
+        var row = Math.floor(pos / 3);
+        var cx = col === 0 ? pad + tw2 / 2 : (col === 1 ? w / 2 : w - pad - tw2 / 2);
+        var cy = row === 0 ? pad + th2 / 2 : (row === 1 ? h / 2 : h - pad - th2 / 2);
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+        ctx.fillText(text, 0, 0);
+      }
+      ctx.restore();
+    }
+
+    function drawLogoWatermark(ctx, w, h) {
+      if (!logo) return;
+      var targetW = w * (parseInt(logoScale.value, 10) || 18) / 100;
+      var targetH = logo.naturalHeight * (targetW / logo.naturalWidth);
+      var pad = Math.round(Math.min(w, h) * 0.045);
+      var col = pos % 3;
+      var row = Math.floor(pos / 3);
+      var x = col === 0 ? pad : (col === 1 ? (w - targetW) / 2 : w - pad - targetW);
+      var y = row === 0 ? pad : (row === 1 ? (h - targetH) / 2 : h - pad - targetH);
+      ctx.save();
+      ctx.globalAlpha = (parseInt(opacity.value, 10) || 55) / 100;
+      ctx.drawImage(logo, x, y, targetW, targetH);
+      ctx.restore();
+    }
+
+    function render() {
+      if (!img) return;
+      var w = img.naturalWidth;
+      var h = img.naturalHeight;
+      var full = document.createElement('canvas');
+      full.width = w;
+      full.height = h;
+      var ctx = full.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      if (mode === 'text') drawTextWatermark(ctx, w, h);
+      else drawLogoWatermark(ctx, w, h);
+      fullCanvas = full;
+
+      // 预览：等比缩放到画布尺寸
+      var maxW = 720;
+      var scale = Math.min(1, maxW / w);
+      var pw = Math.max(1, Math.round(w * scale));
+      var ph = Math.max(1, Math.round(h * scale));
+      previewCanvas.width = pw;
+      previewCanvas.height = ph;
+      var pctx = previewCanvas.getContext('2d');
+      pctx.clearRect(0, 0, pw, ph);
+      pctx.drawImage(full, 0, 0, pw, ph);
+    }
+
+    var rafId = null;
+    function scheduleRender() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(function () {
+        rafId = null;
+        render();
+      });
+    }
+
+    function exportImage(type) {
+      if (!img || !fullCanvas) { showError('请先选择图片。'); return; }
+      var src = fullCanvas;
+      var canvas = src;
+      if (type === 'image/jpeg') {
+        canvas = document.createElement('canvas');
+        canvas.width = src.width;
+        canvas.height = src.height;
+        var c = canvas.getContext('2d');
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, canvas.width, canvas.height);
+        c.drawImage(src, 0, 0);
+      }
+      var q = (parseInt(quality.value, 10) || 92) / 100;
+      var ext = type === 'image/jpeg' ? 'jpg' : 'png';
+      canvas.toBlob(function (blob) {
+        if (!blob) { showError('导出失败，图片可能过大或含跨域资源。'); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = (imgName || 'image') + '-watermark.' + ext;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }, type, q);
+    }
+
+    exportPng.addEventListener('click', function () { exportImage('image/png'); });
+    exportJpg.addEventListener('click', function () { exportImage('image/jpeg'); });
+
+    renderPosHint();
+
+    if (location.protocol === 'file:') {
+      var tip = $('protocolTip');
+      if (tip) tip.classList.remove('hidden');
+    }
+    var tipClose = $('protocolTipClose');
+    if (tipClose) {
+      tipClose.addEventListener('click', function () {
+        var t = $('protocolTip');
+        if (t) t.classList.add('hidden');
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

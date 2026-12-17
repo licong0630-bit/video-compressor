@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-17",
+  "page": "image-upscale.html",
+  "loader": "assets/ai-upscale.js",
+  "policy": {
+    "gitFileWarnMiB": 50,
+    "gitFileHardLimitMiB": 100,
+    "repoSoftLimitGiB": 1,
+    "tiers": [
+      {
+        "name": "small",
+        "rule": "<= 33 MiB",
+        "handling": "直接提交到 assets/models/，随仓库与站点发布"
+      },
+      {
+        "name": "large",
+        "rule": "> 33 MiB 且 <= 100 MiB",
+        "handling": "不入库；运行时按 urls 顺序下载，成功后缓存到 IndexedDB，仓库只保留本清单与说明"
+      },
+      {
+        "name": "forbidden",
+        "rule": "> 100 MiB",
+        "handling": "禁止提交（GitHub 单文件硬限制），只能走外部对象存储或 GitHub Releases"
+      }
+    ]
+  },
+  "groups": [
+    { "id": "photo", "label": "照片（通用）", "hint": "风景 / 日常照片，重建纹理提升清晰度" },
+    { "id": "portrait", "label": "人像 / 产品", "hint": "人脸与商品主体，锐度与边缘更强" },
+    { "id": "denoise", "label": "噪点 / 老照片", "hint": "高 ISO 噪点、扫描件与老照片去噪" },
+    { "id": "anime", "label": "插画线条", "hint": "二次元插画、线稿、纯色块" },
+    { "id": "faithful", "label": "保真优先", "hint": "老文档、文字、票据，尽量少虚构纹理" }
+  ],
+  "models": [
+    {
+      "id": "light",
+      "group": "photo",
+      "label": "轻量通用",
+      "model": "Real-ESRGAN general x4v3",
+      "file": "realesr-general-x4v3.onnx",
+      "path": "assets/models/realesr-general-x4v3.onnx",
+      "bytes": 2452487,
+      "mib": 2.34,
+      "scale": 4,
+      "repo": "git",
+      "storage": "assets/models/",
+      "firstUseDownload": false,
+      "backend": "gan",
+      "tile": 160,
+      "pad": 16,
+      "align": 1,
+      "scene": "通用 4x，体积最小、速度最快，纹理重建偏保守",
+      "note": "GAN 类重建，可能产生塑料感与纹理幻觉，人脸与文字请放大后人工核对。",
+      "source": "https://huggingface.co/julienkay/Real-ESRGAN-onnx/resolve/main/onnx/realesr-general-x4v3.onnx",
+      "license": "BSD-3-Clause (Real-ESRGAN)"
+    },
+    {
+      "id": "x4plus",
+      "group": "photo",
+      "label": "高质照片",
+      "model": "RealESRGAN x4plus (full)",
+      "file": "RealESRGAN_x4plus.onnx",
+      "path": null,
+      "bytes": 33732421,
+      "mib": 32.17,
+      "scale": 4,
+      "repo": "remote",
+      "storage": "IndexedDB 缓存（不入库）",
+      "firstUseDownload": true,
+      "backend": "gan",
+      "tile": 96,
+      "pad": 12,
+      "align": 1,
+      "scene": "完整版 RealESRGAN，细节与锐度最强，速度最慢",
+      "note": "GAN 类重建，纹理幻觉最明显（人脸五官、文字笔画可能被改写），务必人工核对。",
+      "urls": [
+        "https://huggingface.co/julienkay/Real-ESRGAN-onnx/resolve/main/onnx/RealESRGAN_x4plus.onnx",
+        "https://hf-mirror.com/julienkay/Real-ESRGAN-onnx/resolve/main/onnx/RealESRGAN_x4plus.onnx"
+      ],
+      "license": "BSD-3-Clause (Real-ESRGAN)"
+    },
+    {
+      "id": "ultrasharp",
+      "group": "portrait",
+      "label": "人像 / 产品",
+      "model": "4x-UltraSharpV2 Lite",
+      "file": "4x-UltraSharpV2-Lite.onnx",
+      "path": "assets/models/4x-UltraSharpV2-Lite.onnx",
+      "bytes": 29734088,
+      "mib": 28.36,
+      "scale": 4,
+      "repo": "git",
+      "storage": "assets/models/",
+      "firstUseDownload": false,
+      "backend": "gan",
+      "tile": 128,
+      "pad": 12,
+      "align": 1,
+      "scene": "偏人像与商品主体，边缘锐利",
+      "note": "GAN 类重建，皮肤与发丝易出现塑料感；原始 4x-UltraSharp 无公开 ONNX，此处接入同系列 V2 Lite 权重。",
+      "source": "https://huggingface.co/swiftail/UltraSharpV2-Lite-onnx-coreml/resolve/main/4x-UltraSharpV2_Lite_cat_fp32_op17.onnx",
+      "license": "见上游模型卡（社区权重，使用前请自行确认）"
+    },
+    {
+      "id": "wdn",
+      "group": "denoise",
+      "label": "噪点 / 老照片",
+      "model": "Real-ESRGAN general wdn x4v3",
+      "file": "realesr-general-wdn-x4v3.onnx",
+      "path": "assets/models/realesr-general-wdn-x4v3.onnx",
+      "bytes": 4861023,
+      "mib": 4.64,
+      "scale": 4,
+      "repo": "git",
+      "storage": "assets/models/",
+      "firstUseDownload": false,
+      "backend": "gan",
+      "tile": 160,
+      "pad": 16,
+      "align": 1,
+      "scene": "带去噪倾向的通用权重，适合高 ISO 噪点照与扫描老照片",
+      "note": "会抹平部分颗粒与噪点，细节可能被一并平滑；文字与细线条请核对。",
+      "source": "由社区权重 realesr-general-wdn-x4v3.pth 本地转换为 ONNX（opset 13，Nearest+Conv4x 结构）",
+      "license": "BSD-3-Clause (Real-ESRGAN)"
+    },
+    {
+      "id": "anime",
+      "group": "anime",
+      "label": "插画线条",
+      "model": "RealESRGAN x4plus anime 6B",
+      "file": "RealESRGAN_x4plus_anime_6B.onnx",
+      "path": "assets/models/RealESRGAN_x4plus_anime_6B.onnx",
+      "bytes": 9024810,
+      "mib": 8.61,
+      "scale": 4,
+      "repo": "git",
+      "storage": "assets/models/",
+      "firstUseDownload": false,
+      "backend": "gan",
+      "tile": 128,
+      "pad": 16,
+      "align": 1,
+      "scene": "二次元插画、动画截图、线稿，线条干净、色块平整",
+      "note": "针对线条与色块优化，用在真实照片上会出现明显涂抹感。",
+      "source": "https://huggingface.co/julienkay/Real-ESRGAN-onnx/resolve/main/onnx/RealESRGAN_x4plus_anime_6B.onnx",
+      "license": "BSD-3-Clause (Real-ESRGAN)"
+    },
+    {
+      "id": "faithful",
+      "group": "faithful",
+      "label": "保真优先",
+      "model": "Swin2SR realworld x4 (FP16)",
+      "file": "swin2sr-realworld-x4-fp16.onnx",
+      "path": "assets/models/swin2sr-realworld-x4-fp16.onnx",
+      "bytes": 28281426,
+      "mib": 26.97,
+      "scale": 4,
+      "repo": "git",
+      "storage": "assets/models/",
+      "firstUseDownload": false,
+      "backend": "transformer",
+      "tile": 160,
+      "pad": 8,
+      "align": 8,
+      "in255": true,
+      "inputRange": "0..255（float32 直接喂像素值，非 0..1，代码内以 in255 标记）",
+      "measured": {
+        "entry": "http://127.0.0.1:8123/image-upscale.html",
+        "ep": "webgpu",
+        "src": "642x963",
+        "output": "2568x3852",
+        "tiles": 35,
+        "inferMs": 132738,
+        "psnrDb": 28.08,
+        "meanSaturation": 21.24,
+        "colorPixelRatio": 0.5322,
+        "seamRatio": 1.019
+      },
+      "scene": "Swin2SR 真实场景 4x（FP16），更忠实原图、幻觉少，锐度低于 GAN 类；速度很慢",
+      "note": "忠实度优先，边缘锐度较低，不会凭空造纹理；适合文档、文字、票据、需要保真的素材。单张 642x963 照片约需 2 分钟。",
+      "source": "https://huggingface.co/onnx-community/swin2SR-realworld-sr-x4-64-bsrgan-psnr-ONNX/resolve/main/onnx/model_fp16.onnx",
+      "license": "Apache-2.0 (Swin2SR / onnx-community 导出)"
+    }
+  ],
+  "notAdopted": [
+    {
+      "target": "realesr-general-wdn-x4v3 官方 ONNX",
+      "status": "未找到官方 ONNX 发行",
+      "detail": "HuggingFace 上仅有 .pth 权重（4,885,111 B）；已本地转换为 ONNX 并在页面实测可用，转换产物入库。"
+    },
+    {
+      "target": "SwinIR 官方 ONNX",
+      "status": "未接入",
+      "detail": "SwinIR 官方仅发布 .pth，无官方 ONNX；改用同族 Swin2SR（onnx-community 提供多档量化 ONNX）作为保真档。入库版本为 FP16（26.97MiB）；FP32 转换中间产物 51.34MiB 与 INT8 试算产物 18.06MiB 均不采用、不入库，已在仓库清理。"
+    },
+    {
+      "target": "4x-UltraSharp（原始版本）",
+      "status": "部分达成",
+      "detail": "原始 4x-UltraSharp 无公开 ONNX；接入同系列 4x-UltraSharpV2 Lite（28.36MiB，入库），能力相近但非同一权重。"
+    }
+  ],
+  "inlineAssets": {
+    "generated": true,
+    "commit": false,
+    "entries": [
+      {
+        "path": "assets/models/inline/model-realesr-general-x4v3.js",
+        "bytes": 3270178,
+        "purpose": "file:// 直开模式下免 fetch 读取轻量档模型（base64）",
+        "generator": "tools/build-inline.py"
+      },
+      {
+        "path": "assets/vendor/ort/inline/ort-inline.js",
+        "bytes": 15027735,
+        "purpose": "file:// 直开模式下内联 ORT wasm/mjs（base64）",
+        "generator": "tools/build-inline.py"
+      }
+    ],
+    "note": "内联产物合计约 17.5MiB，属可再生成资源，.gitignore 已忽略；仅在需要本地 file:// 直开调试时生成。线上站点与 http 入口不依赖它们。"
+  }
+}
