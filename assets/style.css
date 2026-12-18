@@ -95,30 +95,34 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
   display: grid;
   place-items: center;
   color: #fff;
-  background: linear-gradient(135deg, var(--primary), var(--primary-2));
-  box-shadow: 0 10px 22px -12px rgba(91, 91, 214, 0.9);
+  background: #7057e8;
+  box-shadow: 0 10px 22px -12px rgba(112, 87, 232, 0.85);
 }
 
 .brand-text h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 24px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #17172a;
   letter-spacing: 0.2px;
 }
 
 .brand-text p {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--muted);
+  margin: 3px 0 0;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #777990;
 }
 
 .badge {
