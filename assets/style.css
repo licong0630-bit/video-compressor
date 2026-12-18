@@ -1163,6 +1163,18 @@ a.brand { text-decoration: none; color: inherit; }
   color: var(--text);
 }
 
+/* opt-text 用在 select 上时补齐自定义箭头：原生箭头贴右边框，会被 12px 圆角裁掉 */
+select.opt-text {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding: 10px 38px 10px 13px;
+  background: #fbfbff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5l5-5' fill='none' stroke='%236c7085' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  background-size: 12px 8px;
+}
+
+select.opt-text:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
 .opt-color {
   width: 46px;
   height: 38px;
