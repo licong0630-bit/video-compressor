@@ -13,7 +13,9 @@ AIGC:
 
 # 阿氓-便捷工具箱（在线视频压缩 + 格式转换 + 实用工具 · 纯前端 · 免费 · 无广告）
 
-阿氓-便捷工具箱是一个完全跑在浏览器里的视频压缩与文件格式转换工具。页面打开即用，文件**不会上传到任何服务器**，所有计算全部在本机浏览器完成。首页用「视频压缩 / 格式转换 / 实用工具」三个标签切换：格式转换提供 19 个独立入口，实用工具提供 11 个独立子页（首页列出其中 9 张卡片，图片转 SVG 的卡片在格式转换板块，英文大小写转换由标签栏末位直达入口进入，首页不重复列卡）。
+阿氓-便捷工具箱是一个完全跑在浏览器里的视频压缩、文件格式转换与实用处理工具集。页面打开即用，文件**不会上传到任何服务器**，所有计算全部在本机浏览器完成。首页用「视频压缩 / 格式转换 / 实用工具」三个视图切换，顶部标签栏另有「文件压缩」「图片放大」「英文大小写转换」三个直达入口：格式转换提供 19 个独立入口，实用工具提供 11 个独立子页（首页列出其中 9 张卡片，图片转 SVG 的卡片在格式转换板块，英文大小写转换由标签栏直达入口进入），图片放大（AI 超分）为 1 个独立子页，卡片列在格式转换的图片分组，标签栏亦有直达入口。
+
+其中「图片放大」是唯一需要模型算力的页面：内置 6 档 AI 超分模型（Real-ESRGAN / Swin2SR / 4x-UltraSharp），优先走 WebGPU、自动回退 WASM，另有 pica 插值放大作为零依赖轻量方案。模型体积按「≤33 MiB 随仓库发布 / >33 MiB 运行时下载并缓存」分层管理。
 
 - 纯静态站点：只有 HTML + CSS + JS，无后端、无数据库、无构建步骤
 - 压缩/音视频转换引擎：`@ffmpeg/ffmpeg` 0.12.x + `@ffmpeg/core` 0.12.x（**单线程版**，非 `core-mt`）
@@ -130,8 +132,70 @@ AIGC:
 | `heic2any` | 0.0.4 | HEIC/HEIF 解码 | `heic-to-jpg` | 动态注入 `heic2any.min.js` |
 | `pdfjs-dist` | 4.6.82 | PDF 渲染 / 文字层 | `pdf-to-png` / `pdf-to-jpg` / `pdf-to-txt` | 动态 `import()`（ESM） |
 | `jspdf` | 2.5.1 | 多图合成 PDF | `images-to-pdf` | 动态注入 UMD |
+| `onnxruntime-web` | 1.20.1 | AI 超分推理（WebGPU 优先、回退 WASM） | `image-upscale` | 自有托管 `assets/vendor/ort`；file:// 直开用内联版 `assets/vendor/ort/inline/ort-inline.js` |
+| `pica` | — | 插值放大（Lanczos3 重采样） | `image-upscale` | 自有托管 `assets/vendor/pica.min.js` |
 
-> 说明：`pdf-lib` / `jszip` / `heic2any` 都是纯 JS，不需要 Web Worker，也不需要 COOP/COEP；HEIC 解码在浏览器内完成，图片同样不上传。离线场景下这三个库若未缓存会加载失败并给出明确报错。
+> 说明：`pdf-lib` / `jszip` / `heic2any` 都是纯 JS，不需要 Web Worker，也不需要 COOP/COEP；HEIC 解码在浏览器内完成，图片同样不上传。离线场景下这三个库若未缓存会加载失败并给出明确报错。`onnxruntime-web` 与 `pica` 不走公共 CDN，而是随仓库自托管，保证国内网络与离线场景可用。
+
+---
+
+## 图片放大（AI 超分，`image-upscale.html`）
+
+站点里唯一的「模型算力型」页面：图片不上传，推理在本机完成。两种引擎可切换——
+
+- **AI 超分**：`onnxruntime-web` 1.20.1 + ONNX 模型本地推理，按块（tile）推理后拼接，优先 WebGPU（Metal 后端），不支持时自动回退 WASM；用于重建细节纹理；
+- **插值放大**：`pica` 的 Lanczos3 重采样，纯几何插值，不需要模型文件，秒级完成，不会生成原本不存在的细节。
+
+通用能力：放大到 **2x / 3x / 4x**（默认 3x）或任意目标尺寸；输出 PNG / JPEG / WEBP；支持 JPG / PNG / WEBP / BMP，最多 30 张、单张建议 ≤30 MB；带原图与结果对比、逐张耗时与尺寸变化、单张下载与批量 ZIP 打包。
+
+### 六档模型库（5 个分组）
+
+| 分组 | 档位 | 模型 | 体积 | 获取方式 | 适用场景 |
+| --- | --- | --- | --- | --- | --- |
+| 照片（通用） | 轻量通用 | `realesr-general-x4v3` | 2.3 MiB | 随仓库发布 | 风景 / 日常照片，速度最快，file:// 直开唯一可用档 |
+| 噪点 / 老照片 | 噪点老照片 | `realesr-general-wdn-x4v3` | 4.6 MiB | 随仓库发布 | 高 ISO 噪点、扫描件、老照片去噪 |
+| 插画线条 | 插画线条 | `RealESRGAN_x4plus_anime_6B` | 8.6 MiB | 随仓库发布 | 二次元插画、线稿、纯色块 |
+| 人像 / 产品 | 人像产品 | `4x-UltraSharpV2-Lite` | 28.4 MiB | 随仓库发布 | 人脸与商品主体，锐度与边缘更强 |
+| 保真优先 | 保真优先 | `Swin2SR realworld x4 fp16` | 27.0 MiB | 随仓库发布 | 老文档、文字、票据，尽量少虚构纹理（速度最慢） |
+| 照片（通用） | 高质照片 | `RealESRGAN_x4plus` | 32.2 MiB | 不入库，运行时下载并缓存 | 追求最高画质，首次使用需联网 |
+
+清单与策略登记在 `assets/models/models-manifest.json`（含每档 id、体积、来源 URL、是否随仓库发布、是否支持 file:// 直开），各档实测与取舍记录在 `docs/MODELS.md`。
+
+### 模型体积分层规则
+
+GitHub 对单文件有硬限制，因此模型按体积分三档处理，规则写进 manifest 的 `policy`：
+
+| 分层 | 规则 | 处理方式 |
+| --- | --- | --- |
+| small | ≤ 33 MiB | 直接提交到 `assets/models/`，随仓库与站点发布 |
+| large | > 33 MiB 且 ≤ 100 MiB | 不入库；运行时按 `urls` 顺序下载（HuggingFace 直链 → hf-mirror 镜像），成功后缓存进 IndexedDB（库名 `ai-upscale-models`），仓库只保留清单 |
+| forbidden | > 100 MiB | 禁止提交，只能走外部对象存储或 GitHub Releases |
+
+当前 6 档中 5 档入库、1 档（32.2 MiB 高质档）走运行时下载，仓库内没有任何超过 50 MiB 的文件，未使用 Git LFS。
+
+### file:// 直开与 http 双入口
+
+浏览器在 `file://` 协议下禁止 `fetch` 本地文件，因此模型与 ORT 运行时要改成内联脚本才能双击打开：
+
+- 内联产物：`assets/models/inline/model-realesr-general-x4v3.js`（3.1 MB，挂载 `window.__MODEL_INLINE__`）与 `assets/vendor/ort/inline/ort-inline.js`（15.0 MB，内含 11.2 MB wasm，`import.meta.url` 已重写为 `file:///inline-ort/`）；重新生成用 `python3 tools/build-inline.py`（见 `docs/MODELS.md` 第 4 节）；
+- **直开模式只允许「轻量通用」档**，其余档在 UI 上明确禁用并给出原因（缺内联模型）；
+- 需要完整档位或 GPU 加速时，双击根目录 `启动本地服务.command`：自动挑空闲端口起 `python3 -m http.server`，并打开 `http://127.0.0.1:<端口>/image-upscale.html`。
+
+### 线上实测（GitHub Pages）
+
+- 页面渲染正常，引擎默认选中「AI 超分」，5 个分组 6 个档位均正确显示体积与「本地内置 / 首次需联网下载」标识；
+- 首屏 14 个网络请求全部 200，无 CORS 失败、无 JS 异常；
+- 轻量通用档真实推理：3024×1964 → 9072×5892（3x），输出 23.6 MB，分 247 块，耗时 64.64 s，后端 WebGPU；
+- 保真优先档（Swin2SR）单张 642×963 约 2 分钟，属该档正常算力开销；
+- HuggingFace 直链跨源已确认放行（CDN 返回 `access-control-allow-origin: *`），国内网络失败时自动切 hf-mirror。
+
+### 实现要点与已知限制
+
+- **通道步长必须按输出尺寸算**：分块结果写回时 `plane` 应为输出块的 `h × w`，曾误用输入尺寸导致 4x 时相差 16 倍，表现为灰度化、水平条纹、块错位与彩色噪点；
+- **输入值域按档切换**：Swin2SR 吃 0..255，Real-ESRGAN / UltraSharp 吃 0..1，用 `in255` 标记区分，否则整图灰白；
+- 分块 padding 提高到 16 px（`x4plus` 档 12 px），减少接缝；
+- 插值放大不创造细节，倍率越高越容易发软、边缘轻微振铃，追求观感请用 AI 超分；
+- 选择图片前，参数面板保持隐藏（只显示拖拽上传区），这是页面原有交互，不是部署缺陷。
 
 ---
 
@@ -146,13 +210,28 @@ video-compressor/
 ├── ...                 # video-to-image / video-speed / video-merge / heic-to-jpg
 │                       # image-compress / pdf-merge / pdf-split / pdf-rotate
 │                       # image-to-svg / text-case
+├── image-upscale.html  # 图片放大 / AI 超分（单独子页，卡片在格式转换图片组）
 ├── assets/
 │   ├── style.css       # 样式（压缩 + 转换 + 工具共用）
 │   ├── app.js          # 压缩交互 + FFmpeg 压缩逻辑
 │   ├── convert.js      # 格式转换逻辑（ffmpeg / Canvas / pdf.js / jsPDF）
 │   ├── tools.js        # 实用工具逻辑（9 个工具注册表 + 子页渲染）
 │   ├── svg-trace.js    # 图片转 SVG 位图描摹（image-to-svg.html 专用）
-│   └── text-case.js    # 英文大小写与命名格式转换（text-case.html 专用）
+│   ├── text-case.js    # 英文大小写与命名格式转换（text-case.html 专用）
+│   ├── ai-upscale.js   # AI 超分逻辑（六档模型、分块推理、双引擎切换）
+│   ├── models/
+│   │   ├── models-manifest.json   # 六档模型清单 + 体积分层策略
+│   │   ├── *.onnx                 # 随仓库发布的 5 档模型（≤33 MiB）
+│   │   └── inline/                # file:// 直开用的内联模型（生成物，已 gitignore）
+│   └── vendor/
+│       ├── pica.min.js            # 插值放大
+│       ├── ort/                   # onnxruntime-web 运行时（含 inline/ 内联产物）
+│       └── imagetracer_v1.2.6.min.js
+├── docs/
+│   ├── MODELS.md       # 模型来源、实测数据、内联生成方式
+├── tools/
+│   └── build-inline.py # 生成 file:// 直开所需内联资源
+├── 启动本地服务.command # 一键起本地 http 服务并打开图片放大页
 ├── vendor/
 │   └── ffmpeg-core/    #（可选）自托管压缩内核，见下文"离线 / 自托管内核"
 ├── .nojekyll           # 让 GitHub Pages 跳过 Jekyll 处理
@@ -196,6 +275,8 @@ php -S localhost:8000
 站点已做针对性处理：`file://` 下点击「开始压缩」会**立即**（实测 0.5 秒）给出明确提示——说明是浏览器限制了 Worker，并给出 `python3 -m http.server 8000` + `http://127.0.0.1:8000` 的解决步骤，不会静默卡在「正在启动压缩内核」。同时会在下载 31 MB 内核**之前**就完成这项探测，不浪费流量。
 
 结论：想看完整效果（真能压缩出文件）请用本地服务器或部署到 GitHub Pages 后访问；只想确认页面能打开、按钮能点，直接双击 `index.html` 也可以。
+
+**例外**：`image-upscale.html`（图片放大）在 `file://` 下可以真正跑出结果——模型与 ORT 运行时已内联成普通脚本，双击即可用「轻量通用」档做 AI 超分，或用 pica 插值放大；其余五档因缺内联模型而禁用，页面对此有明确提示与改用本地服务的引导。
 
 ### 使用步骤
 
