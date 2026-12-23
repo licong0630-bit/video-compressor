@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 压缩包预览与解压 · 免费在线（zip / tar，本地处理）</title>
+  <meta name="description" content="免费在线查看 zip / tar / tar.gz 压缩包内容：列出文件、预览图片与文本、单个下载或一键导出全部解压文件，全程浏览器本地处理不上传。" />
+  <meta name="keywords" content="zip在线打开,压缩包预览,在线解压,tar解压,zip查看内容,本地处理,免费" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261223a" />
+</head>
+<body data-tool="zip-preview">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/zip-preview.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <rect x="1.8" y="1.8" width="20.4" height="20.4" rx="3" stroke="currentColor" stroke-width="3.4" />
+            <path d="M12 3.5V20.5M3.5 12H20.5" stroke="currentColor" stroke-width="3" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓 · 便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地解压</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">压缩包预览</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>压缩包预览 / 解压</h2>
+        <p class="intro-sub">不用装解压软件：先看清楚里面有什么，再决定下什么。支持 zip、tar、tar.gz。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          压缩包在本地解压，不上传服务器
+        </p>
+      </section>
+
+      <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="点击选择压缩包，或拖拽文件到此处">
+        <input type="file" id="fileInput" class="file-input-hidden" accept=".zip,.tar,.gz,.tgz,application/zip,application/x-tar" />
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+            <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4.5 15v2.5A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg></div>
+        <p class="dz-title">拖拽压缩包到此处，或 <span class="link" id="pickBtn">点击选择文件</span></p>
+        <p class="dz-hint">支持 .zip / .tar / .tar.gz / .tgz；rar、7z 暂不支持</p>
+      </div>
+
+      <section id="workArea" class="hidden">
+        <div class="dv-head">
+          <div class="dv-head-main">
+            <span class="file-name" id="fileName">—</span>
+            <span class="file-meta" id="fileMeta"></span>
+          </div>
+          <div class="dv-head-actions">
+            <button type="button" id="downloadAll" class="btn primary small">导出全部（解压打包）</button>
+            <button type="button" id="resetBtn" class="btn ghost small">换个文件</button>
+          </div>
+        </div>
+
+        <div id="zipProgress" class="progress-panel hidden">
+          <div class="progress-head">
+            <span id="zipProgressText">处理中…</span>
+            <span class="percent"></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="zipProgressFill" style="width:0%"></div></div>
+        </div>
+
+        <div class="zp-layout">
+          <div class="zp-list-col">
+            <div class="zp-list-head">
+              <input type="search" id="zipSearch" class="text-input" placeholder="按文件名搜索，如 .jpg / 报告" />
+              <span class="zp-count">共 <strong id="entryCount">0</strong> 个文件</span>
+            </div>
+            <div id="entryList" class="zp-list" role="list"></div>
+          </div>
+          <div class="zp-preview-col">
+            <div class="zp-preview-head" id="previewTitle">内容预览</div>
+            <div id="zipPreview" class="zp-preview-body">
+              <p class="hint center">从左侧选择文件查看内容</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="statusLine" class="hint"></p>
+      </section>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>文件不上传：解压在浏览器内存中完成，关掉页面即丢弃，无账号无日志。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>条目读取与单文件解压用 zip.js 2.7.57（BlobReader，关闭 WebWorker 以避免跨域限制）；「导出全部」用 JSZip 重新打包。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>不支持加密压缩包与 rar / 7z；超大压缩包（&gt;1200 个条目）建议用桌面工具。更多工具回到 <a href="./index.html#tools">实用工具</a>。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/vendor/zip.min.js"></script>
+  <script src="assets/vendor/jszip.min.js"></script>
+  <script src="assets/zip-preview.js"></script>
+  <script src="assets/analytics.js?v=20261202c" defer></script>
+</body>
+</html>

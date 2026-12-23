@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · PDF 签名 / 填表单 / 加密 · 免费在线（本地处理不上传）</title>
+  <meta name="description" content="免费在线给 PDF 加签名、填写表单字段、设置打开密码：右侧输入签名，左侧页面同步出现并可拖动定位，浏览器本地生成，不上传服务器，无需注册登录。" />
+  <meta name="keywords" content="pdf签名,在线签pdf,pdf填表单,pdf加密,pdf加密码,电子签名,本地处理,免费" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261223c" />
+</head>
+<body data-tool="pdf-sign">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/pdf-sign.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <rect x="1.8" y="1.8" width="20.4" height="20.4" rx="3" stroke="currentColor" stroke-width="3.4" />
+            <path d="M12 3.5V20.5M3.5 12H20.5" stroke="currentColor" stroke-width="3" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓 · 便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">PDF 签名与加密</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>PDF 签名 / 填表单 / 加密</h2>
+        <p class="intro-sub">右侧输入姓名即生成签名，左侧页面立刻同步显示，按住签名即可拖到任意位置；也可上传手写签名图片。可填写已有表单字段、给文件设置打开密码。全部在浏览器内完成。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          文件不上传，签名与密码只留在这台电脑
+        </p>
+      </section>
+
+      <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="点击选择 PDF，或拖拽文件到此处">
+        <input type="file" id="fileInput" class="file-input-hidden" accept=".pdf,application/pdf" />
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+            <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4.5 15v2.5A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg></div>
+        <p class="dz-title">拖拽 PDF 到此处，或 <span class="link" id="pickBtn">点击选择文件</span></p>
+        <p class="dz-hint">单个建议不超过 100MB；签名只做图像叠加，不写入数字证书</p>
+      </div>
+
+      <div id="pwdPanel" class="panel hidden">
+        <p class="field-label">这个 PDF 有打开密码，请输入后继续</p>
+        <div class="opt-inline">
+          <input type="password" id="openPwd" class="text-input" placeholder="PDF 打开密码" autocomplete="off" />
+          <button type="button" id="unlockBtn" class="btn primary small">解锁</button>
+        </div>
+        <p class="hint">密码只在本地用于解密，不会发送到任何地方。</p>
+      </div>
+
+      <section id="workArea" class="hidden">
+        <div class="dv-head">
+          <div class="dv-head-main">
+            <span class="file-name" id="fileName">—</span>
+            <span class="file-meta" id="fileMeta"></span>
+          </div>
+          <div class="dv-head-actions">
+            <button type="button" id="resetBtn" class="btn ghost small">换个文件</button>
+          </div>
+        </div>
+
+        <div class="ps-layout">
+          <div id="pagesView" class="ps-pages" aria-label="PDF 页面预览"></div>
+
+          <aside class="ps-side">
+            <div class="segmented ps-tabs" role="tablist">
+              <button type="button" class="seg-btn ps-tab active" data-tab="sign" role="tab">签名</button>
+              <button type="button" class="seg-btn ps-tab" data-tab="form" role="tab">表单</button>
+              <button type="button" class="seg-btn ps-tab" data-tab="crypt" role="tab">加密</button>
+            </div>
+
+            <div id="paneSign" class="ps-pane">
+              <p class="field-label">输入签名</p>
+              <input type="text" id="sigText" class="text-input" placeholder="输入姓名或签名文字，如：张三" autocomplete="off" maxlength="24" />
+              <p class="hint">打字即签名：左侧页面会同步出现，按住拖到任意位置。</p>
+
+              <div class="ps-pad-tools">
+                <label class="opt-inline ps-mini">
+                  字体
+                  <select id="sigFont" class="text-input ps-select">
+                    <option value="'Snell Roundhand','Savoye LET','Brush Script MT','Segoe Script',cursive">手写体</option>
+                    <option value="'Kaiti SC','STKaiti','KaiTi',serif">楷体</option>
+                    <option value="'Songti SC','STSong','SimSun',serif">宋体</option>
+                    <option value="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">黑体</option>
+                  </select>
+                </label>
+                <label class="opt-inline ps-mini">
+                  颜色
+                  <input type="color" id="sigColor" class="opt-color" value="#111111" />
+                </label>
+              </div>
+              <label class="opt-inline ps-mini">
+                笔画粗细
+                <input type="range" id="sigWeight" class="range-input" min="300" max="900" step="100" value="500" />
+                <span id="sigWeightValue">500</span>
+              </label>
+
+              <div class="ps-sigpreview">
+                <img id="sigPreview" class="hidden" alt="签名预览" />
+                <span id="sigPreviewEmpty" class="hint">输入文字后，这里与左侧页面同时出现签名</span>
+              </div>
+
+              <div class="opt-inline">
+                <input type="file" id="sigFile" class="file-input-hidden" accept="image/png,image/jpeg" />
+                <button type="button" id="uploadSig" class="btn ghost small">上传签名图片</button>
+                <button type="button" id="clearSig" class="btn ghost small">清除签名</button>
+              </div>
+
+              <label class="opt-inline ps-mini">
+                签名宽度
+                <input type="range" id="sigWidth" class="range-input" min="40" max="260" step="2" value="140" />
+                <span id="sigWidthValue">140</span> pt
+              </label>
+              <div id="sigList" class="ps-siglist"></div>
+            </div>
+
+            <div id="paneForm" class="ps-pane hidden">
+              <p class="field-label">表单字段</p>
+              <p class="hint">表单指 PDF 作者预先做好的可填写区域（输入框、勾选框、下拉选项），常见于申请表、合同、报名表的姓名/日期/是否同意等。这里点进去直接填，导出后即写进 PDF。</p>
+              <p id="formEmpty" class="hint hidden">这个 PDF 没有可填写的表单字段（表单需由原作者在制作时添加，事后无法凭空生成）。若只想加签名或手写内容，请用「签名」页。</p>
+              <div id="formList" class="ps-formlist"></div>
+            </div>
+
+            <div id="paneCrypt" class="ps-pane hidden">
+              <p class="field-label">设置打开密码</p>
+              <input type="password" id="userPwd" class="text-input" placeholder="用户密码（打开文件需要输入）" autocomplete="new-password" />
+              <input type="password" id="ownerPwd" class="text-input" placeholder="所有者密码（可留空，默认同用户密码）" autocomplete="new-password" />
+              <p class="hint">使用 AES 加密写入；密码一经设置无法找回，请自行记好。留空则导出不加密。</p>
+              <p class="hint">与「文件加密」的区别：这里是 PDF 标准的打开密码，加密后仍是 .pdf，用任意阅读器打开时提示输密码；若要加密图片、docx、压缩包等任意文件，请用 <a href="./file-encrypt.html">文件加密</a>（AES-GCM 256，输出 .enc）。</p>
+            </div>
+
+            <button type="button" id="exportBtn" class="btn primary ps-export">生成并下载 PDF</button>
+            <p id="okMsg" class="ps-ok hidden"></p>
+            <p id="statusLine" class="hint"></p>
+          </aside>
+        </div>
+      </section>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>PDF 只在你本机浏览器的内存中解析，不经过任何服务器；关闭页面即丢弃。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>页面预览用 pdf.js 3.11，签名叠加、表单写入与加密保存用 @cantoo/pdf-lib 2.4.1（AES 加密）。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>签名是图像叠加，不等同于带证书的电子签章；加密 PDF 的打开密码无法找回。更多工具见 <a href="./index.html#tools">实用工具</a>。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/vendor/pdf-lib-cantoo.min.js"></script>
+  <script src="assets/vendor/pdfjs/pdf.min.js"></script>
+  <script src="assets/pdf-sign.js"></script>
+  <script src="assets/analytics.js?v=20261202c" defer></script>
+</body>
+</html>

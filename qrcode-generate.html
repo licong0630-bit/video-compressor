@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 二维码 / 条码生成 · 免费在线（浏览器本地生成，不上传）</title>
+  <meta name="description" content="免费在线二维码与条码生成：QR Code、Data Matrix、PDF417、Code 128、EAN-13 等 13 种码制，可调颜色/尺寸/纠错等级，导出 PNG 与 SVG，纯浏览器本地生成。" />
+  <meta name="keywords" content="二维码生成,条码生成,qrcode,code128,ean13,pdf417,datamatrix,在线生成,免费,本地生成" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261223b" />
+</head>
+<body data-tool="qrcode-generate">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），浏览器会限制部分功能。请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/qrcode-generate.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <rect x="1.8" y="1.8" width="20.4" height="20.4" rx="3" stroke="currentColor" stroke-width="3.4" />
+            <path d="M12 3.5V20.5M3.5 12H20.5" stroke="currentColor" stroke-width="3" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓 · 便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地生成</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">二维码 / 条码生成</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>二维码 / 条码生成</h2>
+        <p class="intro-sub">网址、文本、Wi-Fi 配置都能编成二维码；商品与物流场景可选 EAN-13、UPC-A、Code 128 等一维码。边改边出图，可直接导出 PNG 或 SVG 矢量。</p>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="10" rx="2.4" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          内容只在浏览器内编码，不上传服务器
+        </p>
+      </section>
+
+      <div class="settings">
+        <div class="field">
+          <span class="field-label">编码类型</span>
+          <select id="barcodeType" class="opt-select">
+            <option value="qrcode" selected>二维码 QR Code</option>
+          </select>
+          <p class="hint" id="typeHint"></p>
+        </div>
+
+        <div class="field">
+          <span class="field-label">编码内容 <em class="qg-required">必填</em></span>
+          <div class="tc-editor qg-input">
+            <textarea id="barcodeText" class="tc-textarea qg-input-area" rows="3" spellcheck="false" placeholder="输入网址或任意文本，例如 https://licong0630-bit.github.io/video-compressor/"></textarea>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">样式</span>
+          <div class="opt-grid">
+            <label class="opt-inline" id="ecField">
+              <span>纠错等级</span>
+              <select id="ecLevel" class="opt-select">
+                <option value="L">L（约 7%，最紧凑）</option>
+                <option value="M" selected>M（约 15%，推荐）</option>
+                <option value="Q">Q（约 25%）</option>
+                <option value="H">H（约 30%，最适合印刷）</option>
+              </select>
+            </label>
+            <label class="opt-inline">
+              <span>前景色</span>
+              <input type="color" id="fgColor" class="opt-color" value="#000000" />
+            </label>
+            <label class="opt-inline">
+              <span>背景色</span>
+              <input type="color" id="bgColor" class="opt-color" value="#ffffff" />
+            </label>
+            <label class="opt-inline" id="textField">
+              <span>码下方显示字符</span>
+              <input type="checkbox" id="showText" />
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">尺寸</span>
+          <div class="opt-grid">
+            <label class="opt-inline">
+              <span>模块尺寸</span>
+              <input type="range" id="scaleRange" class="range-input" min="2" max="16" step="1" value="6" />
+              <span class="static-value" id="scaleValue">6</span>
+            </label>
+            <label class="opt-inline">
+              <span>留白（mm）</span>
+              <input type="range" id="paddingRange" class="range-input" min="0" max="10" step="1" value="2" />
+              <span class="static-value" id="paddingValue">2</span>
+            </label>
+            <label class="opt-inline hidden" id="heightField">
+              <span>条码高度（mm）</span>
+              <input type="range" id="heightRange" class="range-input" min="6" max="40" step="1" value="15" />
+              <span class="static-value" id="heightValue">15</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="qg-preview" id="previewArea">
+        <div class="qg-canvas-wrap">
+          <canvas id="barcodeCanvas" class="hidden"></canvas>
+          <p class="qg-empty" id="qrEmpty">输入内容后这里会实时出图</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="downloadPng" class="btn primary is-disabled" type="button" aria-disabled="true">下载 PNG</button>
+        <button id="downloadSvg" class="btn ghost is-disabled" type="button" aria-disabled="true">下载 SVG</button>
+        <button id="copySvg" class="btn ghost small is-disabled" type="button" aria-disabled="true">复制 SVG 代码</button>
+      </div>
+      <p class="hint center" id="metaLine">等待输入内容</p>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>输入的内容不会离开你的电脑。编码由浏览器内的 bwip-js 完成，没有上传、没有服务器、没有账号。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>bwip-js 4.5.1（本地 UMD 构建，约 1MB）提供 13 种码制，PNG 由 Canvas 输出，SVG 为矢量路径，可直接用于印刷排版。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>印刷时建议纠错等级选 Q 或 H、留白不少于 2mm。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具依赖浏览器的 JavaScript，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/vendor/bwip-js.min.js"></script>
+  <script src="assets/qrcode.js"></script>
+  <script src="assets/analytics.js?v=20261202c" defer></script>
+</body>
+</html>

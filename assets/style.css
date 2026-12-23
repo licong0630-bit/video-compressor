@@ -2677,3 +2677,706 @@ select.opt-text:focus-visible { outline: 2px solid var(--primary); outline-offse
 .cmp-tag-left { left: 8px; }
 .cmp-tag-right { right: 8px; }
 .cmp-range { width: 100%; max-width: 720px; }
+
+/* =========================================================
+ * 2026-12-23 新增四页样式
+ * 二维码/条码生成 · PDF 签名 · 压缩包预览
+ * ========================================================= */
+
+/* ---------- 二维码 / 条码生成 ---------- */
+.qg-canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 18px;
+  background: #fbfbfe;
+  border: 1px dashed #d6d8ea;
+  border-radius: 14px;
+}
+
+.qg-canvas-wrap canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.qg-empty {
+  font-size: 13px;
+  color: #9a9cb3;
+  text-align: center;
+  margin: 0;
+}
+
+/* ---------- 文件头（三页共用） ---------- */
+.dv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: #f7f8ff;
+  border: 1px solid #ecedf9;
+  border-radius: 14px;
+  margin: 16px 0 14px;
+}
+
+.dv-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dv-head-main .file-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #22233c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 46vw;
+}
+
+.dv-head-main .file-meta {
+  font-size: 12.5px;
+  color: #83859c;
+}
+
+.dv-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Office：docx 分页 ---------- */
+.dv-docx-host {
+  max-height: 74vh;
+  overflow: auto;
+  padding: 14px 10px;
+  background: #eef0f7;
+  border-radius: 14px;
+}
+
+.dv-docx-host .dv-docx-wrapper {
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.dv-docx-host .dv-docx-wrapper > section,
+.dv-docx-host .dv-docx-wrapper > .dv-docx {
+  background: #fff;
+  box-shadow: 0 8px 24px -16px rgba(20, 20, 60, 0.55);
+  border-radius: 4px;
+  margin: 0 auto;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ---------- Office：表格 ---------- */
+.dv-sheet-host {
+  max-height: 74vh;
+  overflow: hidden;
+}
+
+.dv-table-wrap {
+  max-height: 72vh;
+  overflow: auto;
+  border: 1px solid #e7e8f2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dv-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  min-width: 100%;
+}
+
+.dv-table th,
+.dv-table td {
+  border-right: 1px solid #f0f1f8;
+  border-bottom: 1px solid #f0f1f8;
+  padding: 5px 9px;
+  white-space: nowrap;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #2c2d44;
+}
+
+.dv-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f4f5fd;
+  color: #6a6c88;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+}
+
+.dv-table .dv-corner {
+  left: 0;
+  z-index: 4;
+}
+
+.dv-table .dv-rowno {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #f4f5fd;
+  color: #9a9cb3;
+  font-weight: 500;
+  font-size: 12px;
+  text-align: right;
+  min-width: 44px;
+}
+
+.dv-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-table tbody tr:hover td {
+  background: #fafaff;
+}
+
+/* ---------- PDF 签名 / 表单 / 加密 ---------- */
+.ps-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 16px;
+  align-items: start;
+}
+
+.ps-pages {
+  max-height: 76vh;
+  overflow: auto;
+  padding: 14px 10px;
+  background: #eef0f7;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.ps-page {
+  position: relative;
+  line-height: 0;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px -16px rgba(20, 20, 60, 0.5);
+  cursor: crosshair;
+}
+
+.ps-page canvas {
+  display: block;
+  border-radius: 6px;
+  max-width: 100%;
+}
+
+.ps-page-no {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  background: rgba(23, 23, 42, 0.62);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 1px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.ps-pin {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: #5b5bd6;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 3px rgba(91, 91, 214, 0.32);
+  pointer-events: none;
+}
+
+.ps-side {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #ecedf6;
+  border-radius: 16px;
+  position: sticky;
+  top: 16px;
+}
+
+.ps-tabs {
+  width: 100%;
+}
+
+.ps-tab.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.ps-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ps-pad {
+  width: 100%;
+  height: 160px;
+  background: #fbfbfe;
+  border: 1px dashed #cfd1e6;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ps-pad-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ps-mini {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #777990;
+}
+
+.ps-mini .range-input {
+  width: 92px;
+}
+
+.ps-pos {
+  font-size: 12.5px;
+  color: #4b4bc4;
+  background: #eef0ff;
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin: 0;
+}
+
+.ps-siglist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-pitem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #777990;
+  border: 1px solid #eef0f8;
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+
+.ps-pitem img {
+  height: 26px;
+  max-width: 76px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.ps-pitem span {
+  flex: 1;
+  min-width: 0;
+}
+
+.ps-pitem.is-active {
+  border-color: #b9bbee;
+  background: #f7f7ff;
+  box-shadow: 0 0 0 2px rgba(91, 91, 214, 0.14);
+}
+
+.ps-pitem button {
+  flex: 0 0 auto;
+}
+
+.ps-select {
+  height: 30px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  width: auto;
+  max-width: 130px;
+}
+
+.ps-sigpreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 8px;
+  border: 1px dashed #cfd1e6;
+  border-radius: 12px;
+  background: #fbfbfe;
+}
+
+.ps-sigpreview img {
+  max-height: 76px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.ps-sigpreview .hint {
+  margin: 0;
+  text-align: center;
+}
+
+/* 左侧页面上的签名实体，可拖动 */
+.ps-sig {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: move;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  padding: 2px;
+  background: transparent;
+  z-index: 3;
+}
+
+.ps-sig:hover {
+  border-color: rgba(91, 91, 214, 0.5);
+}
+
+.ps-sig.is-active {
+  border-color: #5b5bd6;
+  box-shadow: 0 0 0 2px rgba(91, 91, 214, 0.2);
+}
+
+.ps-sig.is-dragging {
+  cursor: grabbing;
+  border-color: #5b5bd6;
+  opacity: 0.9;
+}
+
+.ps-formlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.ps-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ps-field-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #454767;
+  word-break: break-all;
+}
+
+.ps-field input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #5b5bd6;
+}
+
+.ps-field-ro {
+  font-size: 12px;
+  color: #9a9cb3;
+}
+
+.ps-export {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.ps-ok {
+  font-size: 12.5px;
+  color: #0f7a5c;
+  background: #eaf8f2;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 0;
+}
+
+/* ---------- 压缩包预览 ---------- */
+.zp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.zp-list-col,
+.zp-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.zp-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zp-list-head .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.zp-count {
+  font-size: 12.5px;
+  color: #83859c;
+  white-space: nowrap;
+}
+
+.zp-list {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid #ecedf6;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.zp-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid #f5f6fc;
+  cursor: pointer;
+}
+
+.zp-row:last-child {
+  border-bottom: none;
+}
+
+.zp-row:hover {
+  background: #f8f8ff;
+}
+
+.zp-row.active {
+  background: #eef0ff;
+  box-shadow: inset 3px 0 0 #5b5bd6;
+}
+
+.zp-row.is-dir {
+  cursor: default;
+  color: #83859c;
+  background: #fcfcff;
+}
+
+.zp-icon {
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+}
+
+.zp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zp-size,
+.zp-time {
+  font-size: 12px;
+  color: #9a9cb3;
+  white-space: nowrap;
+}
+
+.zp-preview-head {
+  font-size: 13px;
+  font-weight: 600;
+  color: #454767;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 0;
+}
+
+.zp-preview-body {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid #ecedf6;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fbfbfe;
+}
+
+.zp-img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.zp-text {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #2c2d44;
+}
+
+.zp-unknown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 8px;
+  font-size: 13px;
+  color: #777990;
+}
+
+.zp-unknown p {
+  margin: 0;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1000px) {
+  .ps-layout,
+  .zp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ps-side {
+    position: static;
+  }
+
+  .dv-head-main .file-name {
+    max-width: 62vw;
+  }
+}
+
+/* ---------- 打印：只留文档本体 ---------- */
+@media print {
+  .bg-orbs,
+  .site-header,
+  .site-tabs,
+  .crumbs,
+  .site-footer,
+  #protocolTip,
+  .dropzone,
+  .intro,
+  .dv-head,
+  .ps-layout,
+  .zp-layout,
+  #errorBox,
+  .hint {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .page,
+  .card {
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    max-width: none;
+  }
+
+  .dv-docx-host {
+    max-height: none;
+    overflow: visible;
+    background: #fff;
+    padding: 0;
+  }
+
+  .dv-docx-host .dv-docx-wrapper > section,
+  .dv-docx-host .dv-docx-wrapper > .dv-docx {
+    box-shadow: none;
+    page-break-after: always;
+  }
+}
+
+/* =========================================================
+ * 二维码页：编码内容主输入框强化（qrcode-generate.html）
+ * ========================================================= */
+
+.qg-required {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 2px;
+}
+
+.qg-input {
+  border: 2px solid rgba(91, 91, 214, 0.38);
+  border-radius: var(--radius);
+  background: #fbfbff;
+  box-shadow: 0 2px 4px -2px rgba(23, 23, 42, 0.08), 0 10px 24px -16px rgba(91, 91, 214, 0.6);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.qg-input:hover {
+  border-color: rgba(91, 91, 214, 0.6);
+}
+
+.qg-input:focus-within {
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(91, 91, 214, 0.16), 0 12px 28px -16px rgba(91, 91, 214, 0.7);
+}
+
+.qg-input .qg-input-area {
+  min-height: 108px;
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  background: transparent;
+}
+
+.qg-input .qg-input-area::placeholder {
+  color: #9a9cb5;
+}
+
+@media (max-width: 720px) {
+  .qg-input .qg-input-area {
+    min-height: 94px;
+    padding: 13px 14px;
+    font-size: 14.5px;
+  }
+}
