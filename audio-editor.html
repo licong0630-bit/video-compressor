@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿氓-便捷工具箱 · 音频剪辑与处理 · 免费在线（波形裁剪 / 合并 / 淡入淡出 / 变速不变调 / 静音剪除 / 降噪）</title>
+  <meta name="description" content="免费在线音频处理：波形框选裁剪、多段音频顺序合并、淡入淡出、变速不变调、静音段自动剪除、底噪清理，处理完可直接试听与下载。全部在浏览器本地完成，不上传服务器。" />
+  <meta name="keywords" content="音频裁剪,音频合并,淡入淡出,变速不变调,静音剪除,降噪,在线音频处理,免费,本地处理" />
+  <meta name="theme-color" content="#5b5bd6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bd6'/%3E%3Cpath d='M12 10.5l9.5 5.5-9.5 5.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css?v=20261226f" />
+</head>
+<body data-tool="audio-editor">
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div id="protocolTip" class="protocol-tip hidden" role="status">
+    <span class="protocol-tip-text">
+      当前以本地文件方式打开（<code>file://</code>），处理内核需要 Web Worker，会被浏览器拦截。波形预览与试听可用，但要真正处理请用本地服务器运行：
+      在本项目目录执行 <code>python3 -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/audio-editor.html</code>。
+    </span>
+    <button type="button" id="protocolTipClose" class="protocol-tip-close" aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <rect x="1.8" y="1.8" width="20.4" height="20.4" rx="3" stroke="currentColor" stroke-width="3.4" />
+            <path d="M7 12h1.6M11.2 8.4v7.2M15.4 10.2v3.6M19 12h-1.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>阿氓 · 便捷工具箱</h1>
+          <p>免费 · 无广告 · 无需登录</p>
+        </div>
+      </a>
+      <span class="badge">浏览器本地处理</span>
+    </header>
+
+    <nav class="site-tabs" aria-label="功能切换">
+      <a class="site-tab" href="./index.html">视频压缩</a>
+      <a class="site-tab" href="./file-compress.html">文件压缩</a>
+      <a class="site-tab" href="./index.html#convert">格式转换</a>
+      <a class="site-tab active" href="./index.html#tools" aria-current="page">实用工具</a>
+      <a class="site-tab" href="./image-upscale.html">图片放大</a>
+      <a class="site-tab" href="./text-case.html">英文大小写转换</a>
+    </nav>
+
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="./index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="./index.html#tools">实用工具</a>
+      <span class="sep">/</span>
+      <span class="cur">音频剪辑与处理</span>
+    </nav>
+
+    <main class="card">
+      <section class="intro">
+        <h2>音频剪辑与处理</h2>
+        <p class="intro-sub">波形框选裁剪、多段顺序合并、淡入淡出、变速不变调、静音段自动剪除、底噪清理，一条流水线跑完就能试听和下载。</p>
+        <p class="privacy">音频在浏览器本地处理，不上传服务器</p>
+      </section>
+
+      <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="点击选择音频，或拖拽音频到此处">
+        <input type="file" id="fileInput" class="file-input-hidden" multiple accept=".mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.opus,.aiff,.aif,audio/*" />
+        <div class="dz-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8" /><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.8" /></svg></div>
+        <p class="dz-title">拖拽音频到此处，或 <span class="link" id="pickBtn">点击选择音频</span></p>
+        <p class="dz-hint" id="pickHint">支持 MP3 / WAV / M4A / AAC / OGG / FLAC，可多选（多选即按顺序合并），单个建议不超过 200 MB</p>
+      </div>
+
+      <section id="filePanel" class="panel hidden">
+        <div class="tool-file-head au-head">
+          <span id="fileSummary" class="hint"></span>
+          <span class="au-legend">波形上拖动框选 · 单击定位播放 · 双击清除选区</span>
+        </div>
+        <div id="clipList" class="au-list"></div>
+
+        <div class="au-work">
+          <div class="au-stage">
+            <div class="au-wave-wrap">
+              <canvas id="waveCanvas" class="au-wave" aria-label="音频波形，可拖动框选裁剪区间，单击定位播放位置"></canvas>
+            </div>
+            <div class="au-transport">
+              <button type="button" id="playBtn" class="au-play" aria-label="整段播放" title="整段播放 / 暂停">
+                <span id="playBtnText">播放</span>
+              </button>
+              <div class="au-seek" id="seekTrack" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="点击或拖动调节播放进度">
+                <div class="au-seek-fill" id="seekFill"></div>
+                <div class="au-seek-knob" id="seekKnob"></div>
+              </div>
+              <span class="au-time"><b id="curTime">00:00.0</b><i>/</i><b id="infoDuration">—</b></span>
+              <button type="button" id="playSelBtn" class="au-mini">试听选区</button>
+              <button type="button" id="stopPlayBtn" class="au-mini" disabled>停止</button>
+            </div>
+            <div class="au-selbar">
+              <span class="au-sellabel">选区 <b id="infoSelection">未选择（整段保留）</b></span>
+              <label class="au-timefield"><span>起点</span><input type="text" id="selStartInput" placeholder="00:00.0" autocomplete="off" /></label>
+              <label class="au-timefield"><span>终点</span><input type="text" id="selEndInput" placeholder="00:00.0" autocomplete="off" /></label>
+              <span class="au-selbtns">
+                <button type="button" id="selAllBtn" class="au-mini">全选</button>
+                <button type="button" id="selClearBtn" class="au-mini">清除</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="au-params">
+            <div class="au-param">
+              <label class="au-toggle" for="silenceToggle">
+                <input type="checkbox" id="silenceToggle" />
+                <span>静音段剪除</span>
+              </label>
+              <div id="silenceParams" class="au-sub hidden">
+                <input type="range" id="silenceThresh" class="range-input" min="-60" max="-20" step="1" value="-40" aria-label="静音阈值" title="静音阈值：低于该音量视为静音，数值越大越严格（没剪掉就调大到 -30 dB）" />
+                <b id="threshLabel">-40 dB</b>
+                <input type="range" id="silenceDur" class="range-input" min="0.2" max="3" step="0.1" value="0.5" aria-label="最短静音时长" title="最短静音时长：短于该时长的停顿不会被剪掉" />
+                <b id="silenceDurLabel">0.5 s</b>
+              </div>
+            </div>
+
+            <div class="au-param">
+              <label class="au-toggle" for="denoiseToggle">
+                <input type="checkbox" id="denoiseToggle" />
+                <span>底噪清理</span>
+              </label>
+              <div id="denoiseParams" class="au-sub hidden">
+                <div class="segmented seg-compact" id="denoiseGroup" role="group" aria-label="降噪强度">
+                  <button type="button" class="seg-btn" data-level="light">轻度</button>
+                  <button type="button" class="seg-btn active" data-level="medium">中度</button>
+                  <button type="button" class="seg-btn" data-level="strong">强力</button>
+                </div>
+                <p class="hint au-note" id="denoiseHint">中度：噪声衰减 12 dB，噪声底 -30 dB。</p>
+              </div>
+            </div>
+
+            <div class="au-param">
+              <span class="au-plabel">变速</span>
+              <input type="range" id="tempoInput" class="range-input" min="0.25" max="4" step="0.05" value="1" aria-label="变速倍数" title="atempo 保持音高不变，1× 表示不变速；范围 0.25×–4.00×，超过 0.5×–2.0× 由多级 atempo 自动拆分" />
+              <b id="tempoLabel">1.00×</b>
+              <div class="au-sub au-tempo">
+                <div class="segmented seg-compact" id="tempoPresets" role="group" aria-label="常用变速档位">
+                  <button type="button" class="seg-btn" data-tempo="0.5" aria-pressed="false">0.5×</button>
+                  <button type="button" class="seg-btn" data-tempo="0.75" aria-pressed="false">0.75×</button>
+                  <button type="button" class="seg-btn active" data-tempo="1" aria-pressed="true">1×</button>
+                  <button type="button" class="seg-btn" data-tempo="1.25" aria-pressed="false">1.25×</button>
+                  <button type="button" class="seg-btn" data-tempo="1.5" aria-pressed="false">1.5×</button>
+                  <button type="button" class="seg-btn" data-tempo="2" aria-pressed="false">2×</button>
+                  <button type="button" class="seg-btn" data-tempo="3" aria-pressed="false">3×</button>
+                  <button type="button" class="seg-btn" data-tempo="4" aria-pressed="false">4×</button>
+                </div>
+              </div>
+              <p class="hint au-note hidden" id="tempoHint"></p>
+            </div>
+
+            <div class="au-param">
+              <span class="au-plabel">淡入 / 淡出</span>
+              <input type="range" id="fadeInInput" class="range-input" min="0" max="5" step="0.1" value="0" aria-label="淡入时长" title="淡入时长（秒）" />
+              <b id="fadeInLabel">0 s</b>
+              <input type="range" id="fadeOutInput" class="range-input" min="0" max="5" step="0.1" value="0" aria-label="淡出时长" title="淡出时长（秒）" />
+              <b id="fadeOutLabel">0 s</b>
+            </div>
+
+            <div class="au-param au-param-wide">
+              <span class="au-plabel">输出</span>
+              <div class="segmented seg-compact" id="fmtGroup" role="group" aria-label="输出格式">
+                <button type="button" class="seg-btn active" data-fmt="mp3">MP3</button>
+                <button type="button" class="seg-btn" data-fmt="wav">WAV</button>
+              </div>
+              <div id="brWrap" class="au-br">
+                <div class="segmented seg-compact" id="brGroup" role="group" aria-label="MP3 比特率">
+                  <button type="button" class="seg-btn" data-br="128">128</button>
+                  <button type="button" class="seg-btn active" data-br="192">192</button>
+                  <button type="button" class="seg-btn" data-br="320">320</button>
+                </div>
+                <span class="au-note au-note-inline">kbps</span>
+              </div>
+              <b class="au-name">导出 <span id="namingSample">audio-clip.mp3</span></b>
+            </div>
+
+            <div class="au-run">
+              <button id="startBtn" class="btn primary" type="button">开始处理</button>
+              <p class="hint au-core" id="coreStatus">处理由 ffmpeg.wasm 在浏览器本地完成，首次使用需下载转换内核（约 30 MB），之后复用浏览器缓存。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="progressPanel" class="panel hidden">
+        <div class="progress-head">
+          <span id="stageText">准备中</span>
+          <span id="percentText">0%</span>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <p id="progressDetail" class="hint">正在初始化…</p>
+      </section>
+
+      <section id="resultPanel" class="panel hidden">
+        <div class="result-head">
+          <span class="ok-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <div>
+            <h3 id="resultTitle">处理完成</h3>
+            <p id="resultCount" class="hint"></p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="stat-label">原时长</span><span class="stat-value" id="srcDur">—</span></div>
+          <div class="stat"><span class="stat-label">处理后时长</span><span class="stat-value" id="outDur">—</span></div>
+          <div class="stat highlight"><span class="stat-label">输出体积</span><span class="stat-value" id="outSize">—</span></div>
+          <div class="stat"><span class="stat-label">处理用时</span><span class="stat-value" id="costTime">—</span></div>
+        </div>
+        <audio id="resultAudio" class="au-audio" controls preload="metadata"></audio>
+        <div class="result-actions">
+          <a id="downloadBtn" class="btn primary" href="#" download>下载音频</a>
+          <button id="againBtn" class="btn ghost" type="button">换个音频</button>
+        </div>
+        <p class="hint center">结果在浏览器内存中生成，刷新页面即清除，请及时下载保存。</p>
+      </section>
+
+      <p id="errorBox" class="error-box hidden" role="alert"></p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-grid">
+        <div>
+          <h4>隐私</h4>
+          <p>音频不会离开你的电脑。解析、裁剪、合并、降噪全部在浏览器里完成，没有上传，没有账号，也没有服务器留存。</p>
+        </div>
+        <div>
+          <h4>实现</h4>
+          <p>波形与试听由 Web Audio 解码绘制，音频处理使用 ffmpeg.wasm（silenceremove / afftdn / atrim / atempo / afade / concat 滤镜链），内核与站点其他转换页共用同一份，下载后走浏览器缓存。</p>
+        </div>
+        <div>
+          <h4>说明</h4>
+          <p>本工具完全免费、无广告、无水印。更多工具可回到 <a href="./index.html#tools">实用工具</a> 查看。</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif">本工具需要 JavaScript，请开启后使用。</p>
+  </noscript>
+
+  <script src="assets/audio-editor.js?v=20261226e" defer></script>
+  <script src="assets/analytics.js?v=20261202c" defer></script>
+</body>
+</html>
